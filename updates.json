@@ -74,6 +74,12 @@
       "versionCode": 2,
       "versionName": "1.1",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/sniper-game.apk.b64"
+    },
+    "com.mahade.battleground": {
+      "name": "ব্যাটলগ্রাউন্ড",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/battleground.apk.b64"
     }
   }
 }
