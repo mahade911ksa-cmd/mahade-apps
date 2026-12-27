@@ -50,6 +50,12 @@
         "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part05",
         "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part06"
       ]
+    },
+    "com.mahade.iptvplayer": {
+      "name": "আইপিটিভি প্লেয়ার",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/iptv-player.apk.b64"
     }
   }
 }
