@@ -86,6 +86,12 @@
       "versionCode": 1,
       "versionName": "1.0",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/ludo-game.apk.b64"
+    },
+    "com.mahade.timestampcamera": {
+      "name": "টাইমস্ট্যাম্প ক্যামেরা",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/timestamp-camera.apk.b64"
     }
   }
 }
