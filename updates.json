@@ -62,6 +62,12 @@
       "versionCode": 3,
       "versionName": "1.2",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/media-player.apk.b64"
+    },
+    "com.mahade.electronicsshop": {
+      "name": "ইলেকট্রনিক্সের দোকান",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/electronics-shop.apk.b64"
     }
   }
 }

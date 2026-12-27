@@ -1,0 +1,27 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "PD",
+      "brand": "Samsung",
+      "category": "মোবাইল ও ট্যাব",
+      "description": "",
+      "price": 9100,
+      "oldPrice": null,
+      "stock": 10,
+      "active": true,
+      "featured": true,
+      "imageUrl": ""
+    }
+  ],
+  "settings": {
+    "shopName": "ইলেকট্রনিক্সের দোকান",
+    "announcement": "",
+    "deliveryCharge": 60,
+    "shopPhone": "",
+    "bkashNumber": "",
+    "nagadNumber": "",
+    "orderEmail": "mahade911@yandex.com",
+    "apiBaseUrl": ""
+  }
+}
