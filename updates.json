@@ -101,8 +101,8 @@
     },
     "com.mahade.office": {
       "name": "অফিস",
-      "versionCode": 9,
-      "versionName": "1.8",
+      "versionCode": 10,
+      "versionName": "1.9",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/office.apk.b64"
     }
   }
