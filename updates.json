@@ -92,6 +92,12 @@
       "versionCode": 4,
       "versionName": "2.2",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/timestamp-camera.apk.b64"
+    },
+    "com.mahade.cloudstorage": {
+      "name": "ক্লাউড স্টোরেজ",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/cloud-storage.apk.b64"
     }
   }
 }
