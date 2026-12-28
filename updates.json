@@ -83,8 +83,8 @@
     },
     "com.mahade.ludogame": {
       "name": "লুডু খেলা",
-      "versionCode": 2,
-      "versionName": "1.1",
+      "versionCode": 3,
+      "versionName": "1.2",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/ludo-game.apk.b64"
     },
     "com.mahade.timestampcamera": {
