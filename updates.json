@@ -95,8 +95,8 @@
     },
     "com.mahade.cloudstorage": {
       "name": "ক্লাউড স্টোরেজ",
-      "versionCode": 8,
-      "versionName": "1.7",
+      "versionCode": 9,
+      "versionName": "1.8",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/cloud-storage.apk.b64"
     },
     "com.mahade.office": {
