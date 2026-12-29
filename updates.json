@@ -116,6 +116,12 @@
       "versionCode": 1,
       "versionName": "1.0",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/shopping-list.apk.b64"
+    },
+    "com.mahade.documentvault": {
+      "name": "ডকুমেন্ট ভল্ট",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/document-vault.apk.b64"
     }
   }
 }
