@@ -122,6 +122,12 @@
       "versionCode": 1,
       "versionName": "1.0",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/document-vault.apk.b64"
+    },
+    "com.mahade.billreminder": {
+      "name": "বিল রিমাইন্ডার",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/bill-reminder.apk.b64"
     }
   }
 }
