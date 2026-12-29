@@ -104,6 +104,12 @@
       "versionCode": 24,
       "versionName": "3.2",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/office.apk.b64"
+    },
+    "com.mahade.expensetracker": {
+      "name": "হিসাব খাতা",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/expense-tracker.apk.b64"
     }
   }
 }
