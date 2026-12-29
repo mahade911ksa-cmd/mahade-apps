@@ -20,8 +20,8 @@
     },
     "com.mahade.musicplayer": {
       "name": "মিউজিক প্লেয়ার",
-      "versionCode": 8,
-      "versionName": "1.7",
+      "versionCode": 9,
+      "versionName": "1.8",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/music-player.apk.b64"
     },
     "com.mahade.radio": {
