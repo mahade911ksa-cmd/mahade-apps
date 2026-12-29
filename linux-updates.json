@@ -1,1 +1,172 @@
-{"apps": {"bishwo-monitor": {"name": "বিশ্ব মনিটর", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "9e316730ef829dcceb35a927884e282c495eb7649646de53be31ee9a0d8d8cc0", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/bishwo-monitor_1.1.0_amd64.deb.b64", "version": "1.1.0"}, "mahade-bangla-keyboard": {"name": "বাংলা কিবোর্ড / Bangla Keyboard", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "1e9f4db1affe06907658011bcdfd15e11339757e8340119ddfa844e9c444f992", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-bangla-keyboard_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-calculator": {"name": "ক্যালকুলেটর / Calculator", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "af13c5b162d5f51e6385de2ec2396529d702d7ce7a9c4c1220c18eded35070d5", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-calculator_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-cloud-storage": {"name": "ক্লাউড স্টোরেজ / Cloud Storage", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "7b689ebca8218165c0f5ad8b765711f37c0eea5e4d8865b9d4058839c1533814", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-cloud-storage_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-digital-clock": {"name": "ডিজিটাল ঘড়ি / Digital Clock", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "370c509f6919d4e9ad79be78a4c8aacc45c6715d8e4c21f50a7d152c13856fb4", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-digital-clock_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-document": {"name": "ডকুমেন্ট / Document", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "dd05fc46328a17915709e457ccebb4414b886efff4f1aaef2a0f058b11798764", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-document_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-electronics-shop": {"name": "ইলেকট্রনিক্সের দোকান / Electronics Shop", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "8e88a50a1caddbab0a9196a8f16de3c9f7db45a792d5b625e7435e865ef5e823", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-electronics-shop_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-excel": {"name": "এক্সেল / Excel", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "14a6accf76b3102fe831ea348f13a5eea3467488f9130777e51e434734b1b1e1", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-excel_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-forex-watchlist": {"name": "ফরেক্স ওয়াচলিস্ট / Forex Watchlist", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "80d595af37877e0636273dee11872142a8673581aa0653aab0092202e8845cdb", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-forex-watchlist_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-gallery": {"name": "গ্যালারি / Gallery", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "b12da9c830ff9029007993bd4ad1fc74a85d089627231627a224ff3fe84d7b94", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-gallery_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-iptv-player": {"name": "আইপিটিভি প্লেয়ার / IPTV Player", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "4b87314f8311c17d1367acfeac2ff896c6aca4d1096dedfc5f4d15318edc68a6", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-iptv-player_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-mail": {"name": "ইমেইল / Mail", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "93dd52984853ede1f06739c5138a30c75e36117ce2ee6b73a579206eede24d5b", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-mail_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-media-player": {"name": "মিডিয়া প্লেয়ার / Media Player", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "a0fb24b54d757b5be7b0153ff1771ac4e95c8223ee31976e80e06d4f18c677d5", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-media-player_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-music-player": {"name": "মিউজিক প্লেয়ার / Music Player", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "591fb2816a8a095f8b850f26e81315248bc88f07d370639b3a380fb2aafe8b8d", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-music-player_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-pakhi": {"name": "পাখি / Pakhi", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "e2254aaabb8a639ae1c1844d103761a93f9b1a7329710f1a46f92ae7950ce59b", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-pakhi_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-pdf-reader": {"name": "PDF রিডার / PDF Reader", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "eeacba8ca2dd810c6e9dbcdff52cbc6ceae20c7b0fec031ec2b9d72209f56007", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-pdf-reader_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-private-chat": {"name": "আমাদের কথা / Private Chat", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "494e8ff6cfbceb71f1e5825fab70f22c42e4fc2b7ca2343b34261e2a79a80bc0", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-private-chat_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-radio": {"name": "অনলাইন রেডিও / Online Radio", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "79d8dc780ca7a95cbf48df1509df5400e8f5a23997abe6fee89f51a3bb4d815b", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-radio_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-scanner": {"name": "স্ক্যানার / Scanner", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "5a92039c6fc5077ead215b643d25881ac475981bbd9c4a5aa4538f941eec58aa", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-scanner_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "mahade-timestamp-camera": {"name": "টাইমস্ট্যাম্প ক্যামেরা / Timestamp Camera", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "2c8283e47c4f17a94ac8c1ff46768f18cdd61e67992c66063519622cbbedf819", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-timestamp-camera_1.0.0_amd64.deb.b64", "version": "1.0.0"}, "pakhi-footprint": {"name": "পাখি ফুটপ্রিন্ট", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "6c7c1c98987668937c50ef35e06360bcc2aec082e6b42e9d6dbd45afd009cf6d", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/pakhi-footprint_1.1.0_amd64.deb.b64", "version": "1.1.0"}, "xauusd-journal": {"name": "XAUUSD ট্রেড জার্নাল", "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.", "sha256": "3081012729a6a08455c48bdacf5ceb859ea99a1a016044d9b1df620c9d2a21cd", "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/xauusd-journal_1.1.0_amd64.deb.b64", "version": "1.1.0"}}}
+{
+ "apps": {
+  "bishwo-monitor": {
+   "name": "বিশ্ব মনিটর",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "9e316730ef829dcceb35a927884e282c495eb7649646de53be31ee9a0d8d8cc0",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/bishwo-monitor_1.1.0_amd64.deb.b64",
+   "version": "1.1.0"
+  },
+  "mahade-bangla-keyboard": {
+   "name": "বাংলা কিবোর্ড / Bangla Keyboard",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "1e9f4db1affe06907658011bcdfd15e11339757e8340119ddfa844e9c444f992",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-bangla-keyboard_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-battleground": {
+   "name": "ব্যাটলগ্রাউন্ড / Battleground",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। Full screen, মেনুর নিচে Exit Game। / First Linux release. Full screen, Exit Game at bottom of menu.",
+   "sha256": "eb1d1f427936ed9216544295e54cbe85b8438ada2bd144041c4c10d0ef62bfaa",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-battleground_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-calculator": {
+   "name": "ক্যালকুলেটর / Calculator",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "af13c5b162d5f51e6385de2ec2396529d702d7ce7a9c4c1220c18eded35070d5",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-calculator_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-cloud-storage": {
+   "name": "ক্লাউড স্টোরেজ / Cloud Storage",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "7b689ebca8218165c0f5ad8b765711f37c0eea5e4d8865b9d4058839c1533814",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-cloud-storage_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-digital-clock": {
+   "name": "ডিজিটাল ঘড়ি / Digital Clock",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "370c509f6919d4e9ad79be78a4c8aacc45c6715d8e4c21f50a7d152c13856fb4",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-digital-clock_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-document": {
+   "name": "ডকুমেন্ট / Document",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "dd05fc46328a17915709e457ccebb4414b886efff4f1aaef2a0f058b11798764",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-document_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-electronics-shop": {
+   "name": "ইলেকট্রনিক্সের দোকান / Electronics Shop",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "8e88a50a1caddbab0a9196a8f16de3c9f7db45a792d5b625e7435e865ef5e823",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-electronics-shop_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-excel": {
+   "name": "এক্সেল / Excel",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "14a6accf76b3102fe831ea348f13a5eea3467488f9130777e51e434734b1b1e1",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-excel_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-forex-watchlist": {
+   "name": "ফরেক্স ওয়াচলিস্ট / Forex Watchlist",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "80d595af37877e0636273dee11872142a8673581aa0653aab0092202e8845cdb",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-forex-watchlist_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-gallery": {
+   "name": "গ্যালারি / Gallery",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "b12da9c830ff9029007993bd4ad1fc74a85d089627231627a224ff3fe84d7b94",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-gallery_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-iptv-player": {
+   "name": "আইপিটিভি প্লেয়ার / IPTV Player",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "4b87314f8311c17d1367acfeac2ff896c6aca4d1096dedfc5f4d15318edc68a6",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-iptv-player_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-mail": {
+   "name": "ইমেইল / Mail",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "93dd52984853ede1f06739c5138a30c75e36117ce2ee6b73a579206eede24d5b",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-mail_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-media-player": {
+   "name": "মিডিয়া প্লেয়ার / Media Player",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "a0fb24b54d757b5be7b0153ff1771ac4e95c8223ee31976e80e06d4f18c677d5",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-media-player_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-music-player": {
+   "name": "মিউজিক প্লেয়ার / Music Player",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "591fb2816a8a095f8b850f26e81315248bc88f07d370639b3a380fb2aafe8b8d",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-music-player_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-pakhi": {
+   "name": "পাখি / Pakhi",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "e2254aaabb8a639ae1c1844d103761a93f9b1a7329710f1a46f92ae7950ce59b",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-pakhi_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-pdf-reader": {
+   "name": "PDF রিডার / PDF Reader",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "eeacba8ca2dd810c6e9dbcdff52cbc6ceae20c7b0fec031ec2b9d72209f56007",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-pdf-reader_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-private-chat": {
+   "name": "আমাদের কথা / Private Chat",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "494e8ff6cfbceb71f1e5825fab70f22c42e4fc2b7ca2343b34261e2a79a80bc0",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-private-chat_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-radio": {
+   "name": "অনলাইন রেডিও / Online Radio",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "79d8dc780ca7a95cbf48df1509df5400e8f5a23997abe6fee89f51a3bb4d815b",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-radio_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-scanner": {
+   "name": "স্ক্যানার / Scanner",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "5a92039c6fc5077ead215b643d25881ac475981bbd9c4a5aa4538f941eec58aa",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-scanner_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-sniper-game": {
+   "name": "স্নাইপার শুটার / Sniper Shooter",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। Full screen, মেনুর নিচে Exit Game। / First Linux release. Full screen, Exit Game at bottom of menu.",
+   "sha256": "1286e799e8dc0167bf91bf5be289b5ae156fc6d2475ffd935aecba74e21a39c4",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-sniper-game_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "mahade-timestamp-camera": {
+   "name": "টাইমস্ট্যাম্প ক্যামেরা / Timestamp Camera",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "2c8283e47c4f17a94ac8c1ff46768f18cdd61e67992c66063519622cbbedf819",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/mahade-timestamp-camera_1.0.0_amd64.deb.b64",
+   "version": "1.0.0"
+  },
+  "pakhi-footprint": {
+   "name": "পাখি ফুটপ্রিন্ট",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "6c7c1c98987668937c50ef35e06360bcc2aec082e6b42e9d6dbd45afd009cf6d",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/pakhi-footprint_1.1.0_amd64.deb.b64",
+   "version": "1.1.0"
+  },
+  "xauusd-journal": {
+   "name": "XAUUSD ট্রেড জার্নাল",
+   "notes": "Linux সংস্করণ প্রথম প্রকাশ। / First Linux release.",
+   "sha256": "3081012729a6a08455c48bdacf5ceb859ea99a1a016044d9b1df620c9d2a21cd",
+   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/linux/xauusd-journal_1.1.0_amd64.deb.b64",
+   "version": "1.1.0"
+  }
+ }
+}
