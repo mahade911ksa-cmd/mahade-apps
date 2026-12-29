@@ -2,8 +2,8 @@
   "apps": {
     "com.mahade.digitalclock": {
       "name": "ডিজিটাল ঘড়ি",
-      "versionCode": 12,
-      "versionName": "2.1",
+      "versionCode": 13,
+      "versionName": "2.2",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/digital-clock.apk.b64"
     },
     "com.mahade.calculator": {
