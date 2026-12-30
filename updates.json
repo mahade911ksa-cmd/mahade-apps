@@ -89,8 +89,8 @@
     },
     "com.mahade.timestampcamera": {
       "name": "টাইমস্ট্যাম্প ক্যামেরা",
-      "versionCode": 4,
-      "versionName": "2.2",
+      "versionCode": 5,
+      "versionName": "2.3",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/timestamp-camera.apk.b64"
     },
     "com.mahade.cloudstorage": {
