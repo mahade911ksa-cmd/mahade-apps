@@ -2,27 +2,27 @@
   "apps": {
     "bishwo-monitor": {
       "name": "বিশ্ব মনিটর",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "requiresDotnet": true,
-      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/windows/Bishwo-Monitor.exe.b64",
+      "url": "https://github.com/mahade911ksa-cmd/mahade-apps/releases",
       "sha256": "749e1249d3ae4308b1fa948b253fdfbe38427995ffc190ec3e116bf140ea6df9",
-      "notes": "অটো-আপডেট ব্যবস্থা যোগ হয়েছে। / Auto-update added."
+      "notes": "Windows + Mac (Intel/Apple Silicon) + Linux এক কোডবেসে; GitHub থেকে আপডেট চেক ও ডাউনলোড। / One codebase for Windows, Mac and Linux with GitHub updates."
     },
     "pakhi-footprint": {
       "name": "পাখি ফুটপ্রিন্ট",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "requiresDotnet": true,
-      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/windows/Pakhi-Footprint.exe.b64",
+      "url": "https://github.com/mahade911ksa-cmd/mahade-apps/releases",
       "sha256": "0388db251f986c00827ea3136f8d355945863d80088346edb61111fd669cf5c0",
-      "notes": "অটো-আপডেট ব্যবস্থা যোগ হয়েছে। / Auto-update added."
+      "notes": "Windows + Mac (Intel/Apple Silicon) + Linux এক কোডবেসে; GitHub থেকে আপডেট চেক ও ডাউনলোড। / One codebase for Windows, Mac and Linux with GitHub updates."
     },
     "xauusd-journal": {
       "name": "XAUUSD ট্রেড জার্নাল",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "requiresDotnet": true,
-      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/windows/XAUUSD-Trade-Journal.exe.b64",
+      "url": "https://github.com/mahade911ksa-cmd/mahade-apps/releases",
       "sha256": "349484b65dedb6a6049a4ef4923c8e71a85c6cb928013b9fb177e8308454decf",
-      "notes": "অটো-আপডেট ব্যবস্থা যোগ হয়েছে। / Auto-update added."
+      "notes": "Windows + Mac (Intel/Apple Silicon) + Linux এক কোডবেসে; GitHub থেকে আপডেট চেক ও ডাউনলোড। / One codebase for Windows, Mac and Linux with GitHub updates."
     }
   }
 }

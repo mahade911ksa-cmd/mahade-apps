@@ -1,0 +1,80 @@
+{
+  "name": "bishwo-monitor",
+  "version": "1.2.0",
+  "description": "\u09ac\u09bf\u09b6\u09cd\u09ac \u09ae\u09a8\u09bf\u099f\u09b0",
+  "main": "main.js",
+  "author": "Mahade Hassan <mahade911@yandex.com>",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/mahade911ksa-cmd/mahade-apps",
+  "build": {
+    "appId": "com.mahade.bishwomonitor",
+    "electronVersion": "45.8.3",
+    "productName": "Bishwo Monitor",
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "app.html",
+      "about.html",
+      "config.json",
+      "icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "bishwo-monitor-${version}-windows-x64-setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "icon.icns",
+      "category": "public.app-category.finance",
+      "identity": null,
+      "artifactName": "bishwo-monitor-${version}-mac-${arch}.zip"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "Finance",
+      "artifactName": "bishwo-monitor-${version}-linux-x64.${ext}",
+      "executableName": "bishwo-monitor"
+    },
+    "deb": {
+      "maintainer": "Mahade Hassan <mahade911@yandex.com>"
+    }
+  }
+}

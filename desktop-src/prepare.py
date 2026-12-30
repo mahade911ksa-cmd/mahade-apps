@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Prepare the three desktop (Electron) app folders: Windows + Mac + Linux, one codebase."""
+import base64
+import io
+import json
+import os
+import shutil
+import struct
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+WS = os.path.expanduser("~/workspace")
+PHOTO = os.path.join(WS, "user/files/29098_3_wepp.jpg")
+
+APPS = [
+    dict(appId="bishwo-monitor", dirName="bishwo-monitor",
+         bundleName="Bishwo Monitor", displayName="বিশ্ব মনিটর",
+         dataDirName="BishwoMonitor", src="bishwo-monitor-pc",
+         width=1500, height=950, minWidth=950, minHeight=620,
+         userAgent="BishwoMonitor/1.0", icon="monitor"),
+    dict(appId="pakhi-footprint", dirName="pakhi-footprint",
+         bundleName="Pakhi Footprint", displayName="পাখি ফুটপ্রিন্ট",
+         dataDirName="PakhiFootprint", src="footprint-pc",
+         width=1600, height=980, minWidth=1000, minHeight=640,
+         userAgent="PakhiFootprint/1.0", icon="footprint"),
+    dict(appId="xauusd-journal", dirName="xauusd-journal",
+         bundleName="XAUUSD Trade Journal", displayName="XAUUSD ট্রেড জার্নাল",
+         dataDirName="XauusdTradeJournal", src="xauusd-journal-pc",
+         width=1400, height=900, minWidth=900, minHeight=600,
+         userAgent="XauusdJournal/1.0", icon="journal"),
+]
+VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
+
+
+def draw_icon(kind, size=1024):
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    m = int(size * 0.06)
+    d.rounded_rectangle([m, m, size - m, size - m], radius=int(size * 0.20),
+                        fill=(10, 20, 34, 255), outline=(32, 199, 154, 255),
+                        width=max(4, size // 90))
+    s = size / 1024.0
+    if kind == "monitor":  # rising gold chart line
+        pts = [(200, 700), (380, 560), (520, 640), (700, 400), (830, 300)]
+        pts = [(x * s, y * s) for x, y in pts]
+        d.line(pts, fill=(245, 197, 66, 255), width=int(42 * s), joint="curve")
+        for x, y in pts:
+            r = 34 * s
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(32, 199, 154, 255))
+    elif kind == "footprint":  # bid x ask blocks
+        colors = [(32, 199, 154), (224, 72, 72), (245, 197, 66)]
+        for row in range(4):
+            for col in range(3):
+                x0 = (250 + col * 190) * s
+                y0 = (240 + row * 150) * s
+                d.rounded_rectangle(
+                    [x0, y0, x0 + 150 * s, y0 + 105 * s], radius=18 * s,
+                    fill=colors[(row + col) % 3] + (255,))
+    else:  # journal lines + check
+        for i in range(4):
+            y = (300 + i * 140) * s
+            d.rounded_rectangle([240 * s, y, 790 * s, y + 52 * s],
+                                radius=26 * s, fill=(220, 230, 240, 255))
+        d.line([(300 * s, 760 * s), (440 * s, 880 * s), (760 * s, 620 * s)],
+               fill=(32, 199, 154, 255), width=int(56 * s), joint="curve")
+    return img
+
+
+def write_icns(img, path):
+    entries = [(b"ic07", 128), (b"ic08", 256), (b"ic09", 512), (b"ic10", 1024)]
+    chunks = b""
+    for tag, size in entries:
+        buf = io.BytesIO()
+        img.resize((size, size), Image.LANCZOS).save(buf, "PNG")
+        data = buf.getvalue()
+        chunks += tag + struct.pack(">I", len(data) + 8) + data
+    with open(path, "wb") as fh:
+        fh.write(b"icns" + struct.pack(">I", len(chunks) + 8) + chunks)
+
+
+def about_html(app):
+    photo = Image.open(PHOTO).convert("RGB")
+    w, h = photo.size
+    side = min(w, h)
+    photo = photo.crop(((w - side) // 2, 0, (w + side) // 2, side)).resize((320, 320))
+    buf = io.BytesIO()
+    photo.save(buf, "JPEG", quality=85)
+    b64 = base64.b64encode(buf.getvalue()).decode()
+    return f"""<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>About</title>
+<style>
+body{{font-family:-apple-system,'Noto Sans Bengali',sans-serif;background:#0a0e14;
+color:#e8eef5;text-align:center;padding:28px 20px;margin:0}}
+img{{width:150px;height:150px;border-radius:50%;object-fit:cover;
+border:3px solid #20c79a}}
+h1{{font-size:22px;margin:16px 0 4px}}
+.ver{{color:#8fa3b8;margin:0 0 18px}}
+.credit{{font-size:17px;font-weight:700;font-style:italic;line-height:1.7}}
+</style></head><body>
+<img src="data:image/jpeg;base64,{b64}" alt="Mahade Hassan">
+<h1>{app['displayName']}</h1>
+<p class="ver">Version {VERSION}</p>
+<p class="credit">Developer by Mahade Hassan<br>Email: mahade911@yandex.com</p>
+</body></html>
+"""
+
+
+for app in APPS:
+    dest = os.path.join(ROOT, "apps", app["dirName"])
+    shutil.rmtree(dest, ignore_errors=True)
+    os.makedirs(dest)
+    for f in ("main.js", "preload.js", "updater.js"):
+        shutil.copy(os.path.join(ROOT, "shell", f), os.path.join(dest, f))
+    html = open(os.path.join(WS, app["src"], "app.html"), encoding="utf-8").read()
+    html = html.replace("Windows চালু হলে", "কম্পিউটার চালু হলে")
+    html = html.replace("(%AppData%\\XauusdTradeJournal)", "(এই কম্পিউটারেই)")
+    open(os.path.join(dest, "app.html"), "w", encoding="utf-8").write(html)
+    cfg = {k: app[k] for k in ("appId", "displayName", "dataDirName", "width",
+                               "height", "minWidth", "minHeight", "userAgent")}
+    cfg["version"] = VERSION
+    json.dump(cfg, open(os.path.join(dest, "config.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=2)
+    img = draw_icon(app["icon"])
+    img.resize((512, 512), Image.LANCZOS).save(os.path.join(dest, "icon.png"))
+    img.resize((256, 256), Image.LANCZOS).save(
+        os.path.join(dest, "icon.ico"),
+        sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    write_icns(img, os.path.join(dest, "icon.icns"))
+    json.dump({
+        "name": app["appId"], "version": VERSION,
+        "description": app["displayName"],
+        "main": "main.js", "author": "Mahade Hassan <mahade911@yandex.com>",
+        "license": "UNLICENSED",
+        "homepage": "https://github.com/mahade911ksa-cmd/mahade-apps",
+        "build": {
+            "appId": "com.mahade." + app["appId"].replace("-", ""),
+            "electronVersion": "45.8.3",
+            "productName": app["bundleName"],
+            "files": ["main.js", "preload.js", "updater.js", "app.html",
+                      "about.html", "config.json", "icon.png", "package.json"],
+            "win": {"target": [{"target": "nsis", "arch": ["x64"]}],
+                    "icon": "icon.ico",
+                    "artifactName": app["appId"] + "-${version}-windows-x64-setup.exe"},
+            "nsis": {"oneClick": False, "allowToChangeInstallationDirectory": True,
+                     "createDesktopShortcut": True, "createStartMenuShortcut": True},
+            "mac": {"target": [{"target": "zip", "arch": ["x64", "arm64"]}],
+                    "icon": "icon.icns", "category": "public.app-category.finance",
+                    "identity": None,
+                    "artifactName": app["appId"] + "-${version}-mac-${arch}.zip"},
+            "linux": {"target": [{"target": "AppImage", "arch": ["x64"]},
+                                 {"target": "deb", "arch": ["x64"]}],
+                      "icon": "icon.png", "category": "Finance",
+                      "artifactName": app["appId"] + "-${version}-linux-x64.${ext}",
+                      "executableName": app["appId"]},
+            "deb": {"maintainer": "Mahade Hassan <mahade911@yandex.com>"},
+        },
+    }, open(os.path.join(dest, "package.json"), "w"), indent=2)
+    open(os.path.join(dest, "about.html"), "w", encoding="utf-8").write(about_html(app))
+    print("prepared", app["dirName"])
+print("done")

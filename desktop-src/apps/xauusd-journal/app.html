@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>XAUUSD ট্রেড জার্নাল</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#2d3646;
+    --text:#e6edf3; --muted:#9aa7b8; --gold:#f0b90b; --green:#2ea043;
+    --red:#f85149; --orange:#d29922; --yellow:#e3d94e; --gray:#8b949e; --blue:#388bfd;
+  }
+  body { background:var(--bg); color:var(--text); font-family:"Segoe UI","Nirmala UI",sans-serif; font-size:19px; }
+  header { display:flex; align-items:center; gap:18px; padding:14px 24px; background:var(--panel); border-bottom:2px solid var(--border); position:sticky; top:0; z-index:10; }
+  header h1 { font-size:28px; color:var(--gold); white-space:nowrap; }
+  nav { display:flex; gap:10px; flex:1; }
+  nav button { background:var(--panel2); color:var(--text); border:2px solid var(--border); border-radius:12px; padding:12px 26px; font-size:21px; cursor:pointer; font-family:inherit; }
+  nav button.active { background:var(--gold); color:#111; font-weight:700; border-color:var(--gold); }
+  .iconbtn { background:var(--panel2); color:var(--text); border:2px solid var(--border); border-radius:12px; padding:10px 18px; font-size:19px; cursor:pointer; font-family:inherit; }
+  main { padding:24px; max-width:1700px; margin:0 auto; }
+  .tab { display:none; } .tab.active { display:block; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-bottom:22px; }
+  .card { background:var(--panel); border:2px solid var(--border); border-radius:16px; padding:20px; }
+  .card .label { color:var(--muted); font-size:18px; margin-bottom:6px; }
+  .card .value { font-size:38px; font-weight:700; }
+  .pos { color:#3fb950; } .neg { color:var(--red); }
+  .btn { background:var(--gold); color:#111; border:none; border-radius:12px; padding:13px 28px; font-size:20px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .btn.secondary { background:var(--panel2); color:var(--text); border:2px solid var(--border); font-weight:400; }
+  .btn.danger { background:#5a1d1d; color:#ffb4ae; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border-radius:16px; overflow:hidden; }
+  th, td { padding:13px 14px; text-align:left; border-bottom:1px solid var(--border); font-size:19px; }
+  th { background:var(--panel2); color:var(--muted); font-weight:600; }
+  .buy { color:#3fb950; font-weight:700; } .sell { color:var(--red); font-weight:700; }
+  .empty { text-align:center; color:var(--muted); padding:60px 20px; font-size:22px; }
+  .toolbar { display:flex; gap:12px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+  .toolbar .spacer { flex:1; }
+  .chip { background:var(--panel2); color:var(--text); border:2px solid var(--border); border-radius:999px; padding:9px 22px; font-size:19px; cursor:pointer; font-family:inherit; }
+  .chip.active { background:var(--gold); color:#111; font-weight:700; border-color:var(--gold); }
+  .formgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; max-width:1100px; }
+  label.field { display:block; }
+  label.field span { display:block; color:var(--muted); margin-bottom:7px; font-size:18px; }
+  input, select, textarea { width:100%; background:var(--panel2); color:var(--text); border:2px solid var(--border); border-radius:12px; padding:13px 15px; font-size:21px; font-family:inherit; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--gold); }
+  .result { background:var(--panel); border:2px solid var(--gold); border-radius:16px; padding:24px; margin-top:24px; max-width:1100px; font-size:24px; line-height:1.75; }
+  .warn { color:var(--red); font-weight:700; }
+  .clockwrap { text-align:center; padding:34px 10px 10px; }
+  .clock { font-size:150px; font-weight:800; letter-spacing:4px; color:var(--gold); font-variant-numeric:tabular-nums; line-height:1.05; }
+  .clocksub { font-size:28px; color:var(--muted); margin-top:8px; }
+  .sessions { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:18px; margin-top:30px; }
+  .session { background:var(--panel); border:2px solid var(--border); border-radius:18px; padding:24px; }
+  .session.open { border-color:var(--green); }
+  .session h3 { font-size:32px; display:flex; justify-content:space-between; align-items:center; }
+  .badge { font-size:18px; padding:5px 16px; border-radius:999px; font-weight:700; }
+  .badge.open { background:var(--green); color:#fff; }
+  .badge.closed { background:#30363d; color:var(--muted); }
+  .session .times { color:var(--muted); font-size:20px; margin:10px 0; }
+  .session .count { font-size:26px; font-variant-numeric:tabular-nums; }
+  .bar { height:14px; background:#21262d; border-radius:999px; margin-top:14px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--green); border-radius:999px; transition:width 1s linear; }
+  .nextnews { background:linear-gradient(135deg,#3a2c05,#161b22); border:2px solid var(--gold); border-radius:18px; padding:24px 28px; margin-bottom:20px; display:flex; gap:26px; align-items:center; flex-wrap:wrap; }
+  .nextnews .cd { font-size:64px; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums; }
+  .nextnews .what { font-size:26px; }
+  .nextnews .when { color:var(--muted); font-size:20px; }
+  .dayhead { font-size:26px; font-weight:700; margin:26px 0 10px; color:var(--gold); }
+  .impact { display:inline-block; width:26px; height:20px; border-radius:4px; vertical-align:middle; }
+  .impact.High { background:var(--red); } .impact.Medium { background:var(--orange); }
+  .impact.Low { background:var(--yellow); } .impact.Holiday { background:var(--gray); }
+  tr.past td { opacity:.42; }
+  .note { color:var(--muted); font-size:17px; margin-top:16px; line-height:1.6; }
+  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:50; align-items:center; justify-content:center; }
+  .modal.open { display:flex; }
+  .modalbox { background:var(--panel); border:2px solid var(--border); border-radius:20px; padding:30px; width:min(860px,94vw); max-height:92vh; overflow:auto; }
+  .modalbox h2 { margin-bottom:20px; font-size:28px; }
+  .modalbtns { display:flex; gap:12px; margin-top:24px; justify-content:flex-end; }
+  .settingrow { display:flex; align-items:center; gap:16px; background:var(--panel); border:2px solid var(--border); border-radius:16px; padding:22px; margin-bottom:16px; font-size:21px; max-width:1100px; }
+  .settingrow input[type=checkbox] { width:30px; height:30px; accent-color:var(--gold); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🥇 XAUUSD ট্রেড জার্নাল</h1>
+  <nav id="tabs">
+    <button data-tab="journal" class="active">জার্নাল</button>
+    <button data-tab="calc">ক্যালকুলেটর</button>
+    <button data-tab="live">লাইভ</button>
+    <button data-tab="news">নিউজ ক্যালেন্ডার</button>
+    <button data-tab="settings">সেটিংস</button>
+  </nav>
+  <button class="iconbtn" id="fsBtn" title="ফুলস্ক্রিন (F11)">⛶ ফুলস্ক্রিন</button>
+</header>
+<main>
+  <section class="tab active" id="tab-journal">
+    <div class="cards" id="stats"></div>
+    <div class="toolbar">
+      <button class="btn" id="addTradeBtn">➕ ট্রেড যোগ করুন</button>
+      <div class="spacer"></div>
+      <span class="note" id="tradeCount"></span>
+    </div>
+    <div id="tradeList"></div>
+  </section>
+
+  <section class="tab" id="tab-calc">
+    <div class="formgrid">
+      <label class="field"><span>ব্যালান্স ($)</span><input id="cBalance" type="number" step="any"></label>
+      <label class="field"><span>রিস্ক (%)</span><input id="cRisk" type="number" step="any"></label>
+      <label class="field"><span>দিক</span>
+        <select id="cDir"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+      <label class="field"><span>এন্ট্রি প্রাইস</span><input id="cEntry" type="number" step="any" placeholder="যেমন 3650.50"></label>
+      <label class="field"><span>Stop Loss</span><input id="cSl" type="number" step="any"></label>
+      <label class="field"><span>Take Profit (ঐচ্ছিক)</span><input id="cTp" type="number" step="any"></label>
+    </div>
+    <div class="result" id="calcResult">এন্ট্রি আর Stop Loss বসালেই হিসাব দেখা যাবে।</div>
+    <div style="margin-top:20px"><button class="btn" id="calcToJournal">📓 এই হিসাব জার্নালে যোগ করুন</button></div>
+  </section>
+
+  <section class="tab" id="tab-live">
+    <div class="clockwrap">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="clocksub" id="clockSub"></div>
+    </div>
+    <div class="sessions" id="sessions"></div>
+    <p class="note" id="marketNote"></p>
+  </section>
+
+  <section class="tab" id="tab-news">
+    <div class="nextnews" id="nextNews" style="display:none"></div>
+    <div class="toolbar">
+      <button class="chip" data-filter="today">আজ</button>
+      <button class="chip active" data-filter="week">এই সপ্তাহ</button>
+      <button class="chip" data-filter="usd">শুধু USD</button>
+      <button class="chip" data-filter="high">শুধু High impact</button>
+      <div class="spacer"></div>
+      <button class="btn secondary" id="refreshNews">🔄 রিফ্রেশ</button>
+    </div>
+    <div id="newsList"><div class="empty">নিউজ লোড হচ্ছে…</div></div>
+    <p class="note" id="newsNote"></p>
+  </section>
+
+  <section class="tab" id="tab-settings">
+    <div class="settingrow">
+      <input type="checkbox" id="autostartChk">
+      <label for="autostartChk">কম্পিউটার চালু হলে অ্যাপটি নিজে থেকে খুলুক</label>
+    </div>
+    <div class="settingrow">
+      <div>
+        <div style="font-weight:700;margin-bottom:6px">মনিটরে সবসময় খোলা রাখা</div>
+        <div class="note" style="margin:0">অ্যাপ চলাকালীন স্ক্রিন ঘুমিয়ে যাবে না। উইন্ডোটা দ্বিতীয় মনিটরে রেখে বন্ধ করলে পরেরবার সেখানেই খুলবে। F11 চাপলে ফুলস্ক্রিন, Esc চাপলে ফিরে আসবে।</div>
+      </div>
+    </div>
+    <p class="note">ডেটা এই পিসিতেই সেভ থাকে (এই কম্পিউটারেই)। ফোনের অ্যাপের সঙ্গে সিঙ্ক হয় না।</p>
+  </section>
+</main>
+
+<div class="modal" id="tradeModal">
+  <div class="modalbox">
+    <h2 id="modalTitle">ট্রেড যোগ করুন</h2>
+    <div class="formgrid">
+      <label class="field"><span>তারিখ</span><input id="tDate" type="date"></label>
+      <label class="field"><span>দিক</span>
+        <select id="tDir"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+      <label class="field"><span>এন্ট্রি প্রাইস</span><input id="tEntry" type="number" step="any"></label>
+      <label class="field"><span>Stop Loss</span><input id="tSl" type="number" step="any"></label>
+      <label class="field"><span>Take Profit</span><input id="tTp" type="number" step="any"></label>
+      <label class="field"><span>Exit প্রাইস (খালি = খোলা ট্রেড)</span><input id="tExit" type="number" step="any"></label>
+      <label class="field"><span>লট সাইজ</span><input id="tLot" type="number" step="0.01"></label>
+      <label class="field"><span>সেটআপ</span><input id="tSetup" type="text" placeholder="যেমন: Pullback"></label>
+      <label class="field"><span>সেশন</span>
+        <select id="tSession"><option>London</option><option>New York</option><option>Tokyo</option><option>Sydney</option><option>অন্যান্য</option></select></label>
+      <label class="field"><span>নোট</span><input id="tNote" type="text"></label>
+    </div>
+    <div class="modalbtns">
+      <button class="btn danger" id="deleteTradeBtn" style="margin-right:auto;display:none">🗑 মুছে ফেলুন</button>
+      <button class="btn secondary" id="cancelTradeBtn">বাতিল</button>
+      <button class="btn" id="saveTradeBtn">সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const fmt$ = v => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- Native bridge ----------
+let msgId = 0; const pending = {};
+window.__nativeReply = msg => {
+  const p = pending[msg.id]; if (!p) return; delete pending[msg.id];
+  msg.ok ? p.resolve(msg.result) : p.reject(new Error(msg.result));
+};
+function native(cmd, payload) {
+  return new Promise((resolve, reject) => {
+    const id = "m" + (++msgId);
+    pending[id] = { resolve, reject };
+    if (window.chrome && chrome.webview)
+      chrome.webview.postMessage({ id, cmd, payload });
+    else reject(new Error("native bridge unavailable"));
+  });
+}
+
+// ---------- State ----------
+let state = { balance: 1000, riskPercent: 1, trades: [] };
+let editingId = null;
+
+async function loadState() {
+  try {
+    const s = await native("loadState");
+    if (s && typeof s === "object") state = Object.assign(state, s);
+  } catch (e) { /* first run */ }
+  $("cBalance").value = state.balance;
+  $("cRisk").value = state.riskPercent;
+  renderJournal(); calc();
+}
+function saveState() { native("saveState", state).catch(() => {}); }
+
+// ---------- Tabs ----------
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
+  if (b.dataset.tab === "news") ensureNews(false);
+});
+$("fsBtn").onclick = () => native("fullscreen").catch(() => {});
+document.addEventListener("keydown", e => {
+  if (e.key === "F11") { e.preventDefault(); native("fullscreen").catch(() => {}); }
+});
+// ---------- Journal ----------
+function tradePL(t) {
+  if (t.exit === null || t.exit === undefined || t.exit === "") return null;
+  const diff = t.dir === "buy" ? t.exit - t.entry : t.entry - t.exit;
+  return diff * t.lot * 100;
+}
+function tradeR(t) {
+  const pl = tradePL(t); if (pl === null) return null;
+  const risk = Math.abs(t.entry - t.sl) * t.lot * 100;
+  return risk > 0 ? pl / risk : null;
+}
+function renderJournal() {
+  const closed = state.trades.filter(t => tradePL(t) !== null);
+  const open = state.trades.length - closed.length;
+  const net = closed.reduce((s, t) => s + tradePL(t), 0);
+  const wins = closed.filter(t => tradePL(t) > 0);
+  const grossWin = wins.reduce((s, t) => s + tradePL(t), 0);
+  const grossLoss = Math.abs(closed.filter(t => tradePL(t) < 0).reduce((s, t) => s + tradePL(t), 0));
+  const rs = closed.map(tradeR).filter(r => r !== null);
+  const avgR = rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null;
+  const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? Infinity : null);
+  const card = (label, value, cls = "") =>
+    `<div class="card"><div class="label">${label}</div><div class="value ${cls}">${value}</div></div>`;
+  $("stats").innerHTML =
+    card("নেট প্রফিট/লস", fmt$(net), net >= 0 ? "pos" : "neg") +
+    card("উইন রেট", closed.length ? bn(Math.round(wins.length / closed.length * 100)) + "%" : "—") +
+    card("গড় R", avgR === null ? "—" : (avgR >= 0 ? "+" : "") + avgR.toFixed(2) + "R", avgR >= 0 ? "pos" : "neg") +
+    card("প্রফিট ফ্যাক্টর", pf === null ? "—" : (pf === Infinity ? "∞" : pf.toFixed(2))) +
+    card("ট্রেড", bn(closed.length) + " বন্ধ · " + bn(open) + " খোলা");
+  $("tradeCount").textContent = state.trades.length ? "মোট " + bn(state.trades.length) + "টি ট্রেড" : "";
+
+  if (!state.trades.length) {
+    $("tradeList").innerHTML = `<div class="empty">এখনো কোনো ট্রেড নেই।<br>“➕ ট্রেড যোগ করুন” বোতামে প্রথম ট্রেডটি যোগ করুন, অথবা ক্যালকুলেটর থেকে হিসাব এনে যোগ করুন।</div>`;
+    return;
+  }
+  const rows = [...state.trades].sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(t => {
+    const pl = tradePL(t), r = tradeR(t);
+    return `<tr>
+      <td>${esc(t.date)}</td>
+      <td class="${t.dir}">${t.dir === "buy" ? "Buy" : "Sell"}</td>
+      <td>${t.entry}</td><td>${t.sl}</td><td>${t.tp ?? "—"}</td>
+      <td>${pl === null ? "খোলা" : t.exit}</td><td>${t.lot}</td>
+      <td>${esc(t.setup || "")}</td><td>${esc(t.session || "")}</td>
+      <td class="${pl === null ? "" : pl >= 0 ? "pos" : "neg"}">${pl === null ? "—" : fmt$(pl) + (r !== null ? ` (${r >= 0 ? "+" : ""}${r.toFixed(2)}R)` : "")}</td>
+      <td><button class="chip" onclick="editTrade('${t.id}')">সম্পাদনা</button></td>
+    </tr>`;
+  }).join("");
+  $("tradeList").innerHTML = `<table><thead><tr>
+    <th>তারিখ</th><th>দিক</th><th>এন্ট্রি</th><th>SL</th><th>TP</th><th>Exit</th>
+    <th>লট</th><th>সেটআপ</th><th>সেশন</th><th>লাভ/ক্ষতি</th><th></th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+}
+function openModal(t) {
+  editingId = t ? t.id : null;
+  $("modalTitle").textContent = t ? "ট্রেড সম্পাদনা করুন" : "ট্রেড যোগ করুন";
+  $("deleteTradeBtn").style.display = t ? "" : "none";
+  $("tDate").value = t?.date || new Date().toISOString().slice(0, 10);
+  $("tDir").value = t?.dir || "buy";
+  $("tEntry").value = t?.entry ?? ""; $("tSl").value = t?.sl ?? "";
+  $("tTp").value = t?.tp ?? ""; $("tExit").value = t?.exit ?? "";
+  $("tLot").value = t?.lot ?? 0.01;
+  $("tSetup").value = t?.setup || ""; $("tSession").value = t?.session || "London";
+  $("tNote").value = t?.note || "";
+  $("tradeModal").classList.add("open");
+}
+window.editTrade = id => openModal(state.trades.find(t => t.id === id));
+$("addTradeBtn").onclick = () => openModal(null);
+$("cancelTradeBtn").onclick = () => $("tradeModal").classList.remove("open");
+$("saveTradeBtn").onclick = () => {
+  const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? null : v; };
+  const t = {
+    id: editingId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    date: $("tDate").value, dir: $("tDir").value,
+    entry: num("tEntry"), sl: num("tSl"), tp: num("tTp"), exit: num("tExit"),
+    lot: num("tLot") || 0.01, setup: $("tSetup").value.trim(),
+    session: $("tSession").value, note: $("tNote").value.trim()
+  };
+  if (t.entry === null || t.sl === null) { alert("এন্ট্রি আর Stop Loss অবশ্যই বসাতে হবে।"); return; }
+  const i = state.trades.findIndex(x => x.id === t.id);
+  if (i >= 0) state.trades[i] = t; else state.trades.push(t);
+  saveState(); renderJournal();
+  $("tradeModal").classList.remove("open");
+};
+$("deleteTradeBtn").onclick = () => {
+  if (!confirm("এই ট্রেডটি মুছে ফেলবেন?")) return;
+  state.trades = state.trades.filter(t => t.id !== editingId);
+  saveState(); renderJournal();
+  $("tradeModal").classList.remove("open");
+};
+
+// ---------- Calculator ----------
+function calcValues() {
+  const balance = parseFloat($("cBalance").value) || 0;
+  const riskPct = parseFloat($("cRisk").value) || 0;
+  const entry = parseFloat($("cEntry").value);
+  const sl = parseFloat($("cSl").value);
+  const tp = parseFloat($("cTp").value);
+  const dir = $("cDir").value;
+  if (isNaN(entry) || isNaN(sl) || entry === sl) return null;
+  const slDist = Math.abs(entry - sl);
+  const riskAmt = balance * riskPct / 100;
+  const rawLot = riskAmt / (slDist * 100);
+  const lot = Math.floor(rawLot * 100) / 100;
+  const actualRisk = lot * slDist * 100;
+  const tpDist = isNaN(tp) ? null : Math.abs(tp - entry);
+  return { balance, riskPct, entry, sl, tp: isNaN(tp) ? null : tp, dir, slDist, riskAmt, rawLot, lot, actualRisk, tpDist };
+}
+function calc() {
+  const v = calcValues();
+  const el = $("calcResult");
+  if (!v) { el.textContent = "এন্ট্রি আর Stop Loss বসালেই হিসাব দেখা যাবে।"; return; }
+  const wrongSide = (v.dir === "buy" && v.sl > v.entry) || (v.dir === "sell" && v.sl < v.entry);
+  let html = "";
+  if (wrongSide) html += `<div class="warn">⚠ Stop Loss ভুল দিকে আছে — ${v.dir === "buy" ? "Buy-তে SL এন্ট্রির নিচে" : "Sell-এ SL এন্ট্রির উপরে"} থাকতে হবে।</div>`;
+  if (v.lot < 0.01) {
+    html += `<div class="warn">⚠ হিসাবের লট ${v.rawLot.toFixed(3)} — সর্বনিম্ন 0.01 লটেরও কম। এই Stop Loss দূরত্বে ${v.riskPct}% রিস্ক রাখা যাবে না; হয় SL কাছে আনুন, নয়তো ট্রেডটি বাদ দিন।</div>`;
+  } else {
+    html += `লট সাইজ: <b style="color:var(--gold);font-size:34px">${v.lot.toFixed(2)}</b><br>` +
+      `রিস্ক: <b>${fmt$(v.actualRisk)}</b> (সীমা ${fmt$(v.riskAmt)}) · SL দূরত্ব: $${v.slDist.toFixed(2)}`;
+    if (v.tpDist !== null)
+      html += `<br>সম্ভাব্য লাভ: <b class="pos">${fmt$(v.lot * v.tpDist * 100)}</b> · R:R = <b>1:${(v.tpDist / v.slDist).toFixed(2)}</b>`;
+  }
+  el.innerHTML = html;
+}
+["cBalance", "cRisk", "cEntry", "cSl", "cTp", "cDir"].forEach(id =>
+  $(id).addEventListener("input", () => {
+    state.balance = parseFloat($("cBalance").value) || state.balance;
+    state.riskPercent = parseFloat($("cRisk").value) || state.riskPercent;
+    saveState(); calc();
+  }));
+$("calcToJournal").onclick = () => {
+  const v = calcValues();
+  if (!v || v.lot < 0.01) { alert("আগে ক্যালকুলেটরে সঠিক হিসাব বসান।"); return; }
+  openModal(null);
+  $("tDir").value = v.dir; $("tEntry").value = v.entry;
+  $("tSl").value = v.sl; $("tTp").value = v.tp ?? "";
+  $("tLot").value = v.lot.toFixed(2);
+};
+// ---------- Live clock & sessions ----------
+const tzName = tz => tz === "Asia/Riyadh" ? "রিয়াদ সময়"
+  : tz === "Asia/Dhaka" ? "বাংলাদেশ সময়" : tz;
+const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+function tzParts(date, tz) {
+  const p = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, weekday: "short"
+  }).formatToParts(date);
+  const o = {}; p.forEach(x => o[x.type] = x.value);
+  return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second, wd: o.weekday };
+}
+// Instant (ms) of a wall-clock time in a timezone (DST-aware, iterative).
+function zonedToUtc(y, mo, d, h, mi, tz) {
+  let guess = Date.UTC(y, mo - 1, d, h, mi, 0);
+  for (let i = 0; i < 3; i++) {
+    const p = tzParts(new Date(guess), tz);
+    const asUtc = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
+    const diff = Date.UTC(y, mo - 1, d, h, mi, 0) - asUtc;
+    if (diff === 0) break;
+    guess += diff;
+  }
+  return guess;
+}
+const SESSIONS = [
+  { name: "Sydney", tz: "Australia/Sydney", open: 7, close: 16 },
+  { name: "Tokyo", tz: "Asia/Tokyo", open: 9, close: 18 },
+  { name: "London", tz: "Europe/London", open: 8, close: 17 },
+  { name: "New York", tz: "America/New_York", open: 8, close: 17 }
+];
+function sessionState(s, now) {
+  // Find today's (in session tz) open/close instants; walk forward to next open.
+  for (let add = 0; add < 8; add++) {
+    const base = new Date(now.getTime() + add * 86400000);
+    const p = tzParts(base, s.tz);
+    if (p.wd === "Sat" || p.wd === "Sun") continue;
+    const openMs = zonedToUtc(p.y, p.mo, p.d, s.open, 0, s.tz);
+    const closeMs = zonedToUtc(p.y, p.mo, p.d, s.close, 0, s.tz);
+    if (now.getTime() < openMs)
+      return { open: false, openMs, closeMs, nextMs: openMs };
+    if (now.getTime() < closeMs)
+      return { open: true, openMs, closeMs, nextMs: closeMs };
+  }
+  return { open: false, openMs: 0, closeMs: 0, nextMs: now.getTime() };
+}
+const fmtTimeLocal = ms => bn(new Date(ms).toLocaleTimeString("en-GB",
+  { hour: "2-digit", minute: "2-digit", hour12: false }));
+function fmtCountdown(ms) {
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
+        m = Math.floor(s % 3600 / 60), sec = s % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return bn((d ? d + " দিন " : "") + pad(h) + ":" + pad(m) + ":" + pad(sec));
+}
+function tickLive() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  $("clock").textContent = bn(pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()));
+  const dateStr = now.toLocaleDateString("bn-BD",
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("clockSub").textContent = dateStr + " · " + tzName(localTz) + " · পিসির সময় অনুযায়ী চলছে";
+
+  let anyOpen = false;
+  $("sessions").innerHTML = SESSIONS.map(s => {
+    const st = sessionState(s, now);
+    if (st.open) anyOpen = true;
+    const pct = st.open
+      ? Math.min(100, Math.max(0, (now.getTime() - st.openMs) / (st.closeMs - st.openMs) * 100)) : 0;
+    return `<div class="session ${st.open ? "open" : ""}">
+      <h3>${s.name} <span class="badge ${st.open ? "open" : "closed"}">${st.open ? "● খোলা" : "বন্ধ"}</span></h3>
+      <div class="times">${fmtTimeLocal(st.openMs)} – ${fmtTimeLocal(st.closeMs)} (${tzName(localTz)} অনুযায়ী)</div>
+      <div class="count">${st.open ? "বন্ধ হতে বাকি " : "খুলতে বাকি "}${fmtCountdown(st.nextMs - now.getTime())}</div>
+      ${st.open ? `<div class="bar"><div style="width:${pct.toFixed(1)}%"></div></div>` : ""}
+    </div>`;
+  }).join("");
+  const wd = now.getDay();
+  $("marketNote").textContent = !anyOpen && (wd === 0 || wd === 6)
+    ? "সাপ্তাহিক ছুটি — বাজার বন্ধ। সোমবার Sydney সেশন দিয়ে আবার খুলবে।"
+    : "সেশনগুলো প্রতিটি শহরের নিজস্ব সময় ধরে হিসাব করা হয়, তাই DST বদলালেও সময় ঠিক থাকে।";
+  tickNextNews(now);
+}
+
+// ---------- News calendar ----------
+let newsEvents = [], newsFetchedAt = 0, newsFilter = "week", newsLoading = false;
+async function ensureNews(force) {
+  if (newsLoading) return;
+  if (!force && newsEvents.length && Date.now() - newsFetchedAt < 3600000) return;
+  newsLoading = true;
+  try {
+    const r = await native("fetchNews", { force: !!force });
+    if (r && r.data) {
+      newsEvents = r.data.map(e => ({ ...e, ts: Date.parse(e.date) }))
+        .filter(e => !isNaN(e.ts)).sort((a, b) => a.ts - b.ts);
+      newsFetchedAt = r.fetchedAt || Date.now();
+    }
+    renderNews(r && r.error ? r.error : null);
+  } catch (e) {
+    renderNews(e.message);
+  } finally { newsLoading = false; }
+}
+function nextHighUsd(now) {
+  return newsEvents.find(e => e.country === "USD" && e.impact === "High" && e.ts > now.getTime());
+}
+function tickNextNews(now) {
+  const el = $("nextNews");
+  const n = nextHighUsd(now);
+  if (!n) { el.style.display = "none"; return; }
+  el.style.display = "flex";
+  el.innerHTML = `<div>
+      <div class="when">পরের বড় USD নিউজ</div>
+      <div class="what">🔴 ${esc(n.title)}</div>
+      <div class="when">${bn(new Date(n.ts).toLocaleString("bn-BD",
+        { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false }))} (${tzName(localTz)})</div>
+    </div>
+    <div class="cd">${fmtCountdown(n.ts - now.getTime())}</div>`;
+}
+function renderNews(error) {
+  const now = new Date();
+  const todayKey = now.toDateString();
+  let list = newsEvents.filter(e => {
+    if (newsFilter === "today") return new Date(e.ts).toDateString() === todayKey;
+    if (newsFilter === "usd") return e.country === "USD";
+    if (newsFilter === "high") return e.impact === "High";
+    return true;
+  });
+  if (!newsEvents.length) {
+    $("newsList").innerHTML = `<div class="empty">নিউজ আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে রিফ্রেশ চাপুন।</div>`;
+  } else if (!list.length) {
+    $("newsList").innerHTML = `<div class="empty">এই ফিল্টারে কোনো নিউজ নেই।</div>`;
+  } else {
+    let html = "", lastDay = "";
+    for (const e of list) {
+      const d = new Date(e.ts), dayKey = d.toDateString();
+      if (dayKey !== lastDay) {
+        lastDay = dayKey;
+        if (html) html += "</tbody></table>";
+        html += `<div class="dayhead">${bn(d.toLocaleDateString("bn-BD",
+          { weekday: "long", day: "numeric", month: "long" }))}${dayKey === todayKey ? " (আজ)" : ""}</div>
+          <table><thead><tr><th>সময়</th><th>মুদ্রা</th><th>ইমপ্যাক্ট</th><th>নিউজ</th><th>Forecast</th><th>Previous</th></tr></thead><tbody>`;
+      }
+      html += `<tr class="${e.ts < now.getTime() ? "past" : ""}">
+        <td>${fmtTimeLocal(e.ts)}</td><td><b>${esc(e.country)}</b></td>
+        <td><span class="impact ${esc(e.impact)}" title="${esc(e.impact)}"></span></td>
+        <td>${esc(e.title)}</td><td>${esc(e.forecast || "—")}</td><td>${esc(e.previous || "—")}</td></tr>`;
+    }
+    html += "</tbody></table>";
+    $("newsList").innerHTML = html;
+  }
+  const upd = newsFetchedAt
+    ? "শেষ আপডেট: " + bn(new Date(newsFetchedAt).toLocaleString("bn-BD",
+        { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }))
+    : "";
+  $("newsNote").textContent =
+    `সব সময় আপনার পিসির সময়ে (${tzName(localTz)})। ${upd} · তালিকা প্রতি ঘণ্টায় নিজে থেকে আপডেট হয়। ` +
+    `এই ফিডে নিউজের Actual মান আসে না, শুধু Forecast ও Previous দেখা যায়।` +
+    (error ? " (সর্বশেষ আপডেট ব্যর্থ হয়েছে, আগের তালিকাই দেখানো হচ্ছে।)" : "");
+  tickNextNews(now);
+}
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("active", x === b));
+  newsFilter = b.dataset.filter;
+  renderNews(null);
+});
+$("refreshNews").onclick = () => ensureNews(true);
+
+// ---------- Settings ----------
+(async () => {
+  try { $("autostartChk").checked = !!(await native("getAutostart")); } catch (e) {}
+})();
+$("autostartChk").onchange = async e => {
+  try { await native("setAutostart", { enabled: e.target.checked }); }
+  catch (err) { e.target.checked = !e.target.checked; alert("সেটিংস বদলানো যায়নি।"); }
+};
+
+// ---------- Init ----------
+loadState();
+ensureNews(false);
+tickLive();
+setInterval(tickLive, 1000);
+setInterval(() => ensureNews(false), 60000);
+</script>
+</body>
+</html>

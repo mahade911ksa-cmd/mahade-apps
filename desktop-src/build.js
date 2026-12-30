@@ -1,0 +1,106 @@
+// এক কোডবেস থেকে Windows + Mac (Intel/Apple Silicon) + Linux বিল্ড।
+// ব্যবহার: node build.js [win|mac|linux|all] [appId]
+// আউটপুট: dist/<platform>/  (version আসে version.json থেকে, prepare.py দিয়ে)
+const fs = require('fs');
+const path = require('path');
+const builder = require('electron-builder');
+const { packager } = require('@electron/packager');
+
+const APPS = [
+  ['bishwo-monitor', 'Bishwo Monitor', 'com.mahade.bishwomonitor'],
+  ['pakhi-footprint', 'Pakhi Footprint', 'com.mahade.pakhifootprint'],
+  ['xauusd-journal', 'XAUUSD Trade Journal', 'com.mahade.xauusdjourn'],
+];
+const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
+const wantPlatform = process.argv[2] || 'all';
+const wantApp = process.argv[3] || null;
+
+async function buildWithBuilder(dir, platform) {
+  const targets = {
+    win: builder.Platform.WINDOWS.createTarget(),
+    linux: builder.Platform.LINUX.createTarget(),
+    mac: builder.Platform.MAC.createTarget(),
+  }[platform];
+  await builder.build({
+    projectDir: path.resolve('apps', dir),
+    targets,
+    config: {
+      directories: { output: path.resolve('dist', platform, dir) },
+      // Linux থেকে Windows বিল্ডে wine ছাড়া exe-র আইকন বসানো যায় না;
+      // CI-র Windows runner-এ ঠিকমতোই বসবে।
+      win: { signAndEditExecutable: process.platform === 'win32' },
+    },
+  });
+  console.log('OK', dir, platform);
+}
+
+async function buildWinLocal(dir, name) {
+  const { execFileSync } = require('child_process');
+  const out = path.resolve('dist', 'win-local', dir);
+  const [appPath] = await packager({
+    dir: 'apps/' + dir, name, platform: 'win32', arch: 'x64',
+    icon: 'apps/' + dir + '/icon.ico',
+    appVersion: VERSION, buildVersion: VERSION,
+    out, overwrite: true, prune: true,
+    ignore: [/icon\.(ico|icns)$/],
+  });
+  const zipDir = path.resolve('dist', 'win');
+  fs.mkdirSync(zipDir, { recursive: true });
+  const zip = path.join(zipDir, `${dir}-${VERSION}-windows-x64.zip`);
+  fs.rmSync(zip, { force: true });
+  execFileSync('zip', ['-qry', zip, path.basename(appPath)],
+    { cwd: path.dirname(appPath) });
+  console.log('OK', dir, 'win portable zip', zip);
+}
+
+async function buildMacLocal(dir, name, id) {
+  // Linux থেকে electron-builder Mac বানাতে পারে না; packager দিয়ে .app + zip।
+  const { execFileSync } = require('child_process');
+  for (const arch of ['x64', 'arm64']) {
+    const out = path.resolve('dist', 'mac-local', dir + '-' + arch);
+    const [appPath] = await packager({
+      dir: 'apps/' + dir, name, platform: 'darwin', arch,
+      icon: 'apps/' + dir + '/icon.icns', appBundleId: id,
+      appVersion: VERSION, buildVersion: VERSION,
+      out, overwrite: true, prune: true,
+      appCategoryType: 'public.app-category.finance',
+      extendInfo: { NSHighResolutionCapable: true },
+      ignore: [/icon\.(ico|icns)$/],
+    });
+    const zipDir = path.resolve('dist', 'mac');
+    fs.mkdirSync(zipDir, { recursive: true });
+    const zip = path.join(zipDir, `${dir}-${VERSION}-mac-${arch}.zip`);
+    fs.rmSync(zip, { force: true });
+    execFileSync('zip', ['-qry', zip, path.basename(appPath)],
+      { cwd: path.dirname(appPath) });
+    console.log('OK', dir, 'mac', arch, zip);
+  }
+}
+
+// GitHub-এ আইকন .b64 টেক্সট হিসেবে থাকে; বিল্ডের আগে আসল ফাইলে ফেরানো হয়।
+function ensureIcons(dir) {
+  for (const ext of ['png', 'ico', 'icns']) {
+    const f = path.join('apps', dir, 'icon.' + ext);
+    if (!fs.existsSync(f) && fs.existsSync(f + '.b64'))
+      fs.writeFileSync(f, Buffer.from(fs.readFileSync(f + '.b64', 'utf8'), 'base64'));
+  }
+}
+
+(async () => {
+  for (const [dir, name, id] of APPS) {
+    if (wantApp && wantApp !== dir) continue;
+    ensureIcons(dir);
+    if (wantPlatform === 'all' || wantPlatform === 'win') {
+      // NSIS ইনস্টলার Linux থেকে হয় না (wine লাগে); CI-র Windows runner বানায়।
+      // লোকালে portable zip হয়।
+      if (process.platform === 'win32') await buildWithBuilder(dir, 'win');
+      else await buildWinLocal(dir, name);
+    }
+    if (wantPlatform === 'all' || wantPlatform === 'linux')
+      await buildWithBuilder(dir, 'linux');
+    if (wantPlatform === 'all' || wantPlatform === 'mac') {
+      if (process.platform === 'darwin') await buildWithBuilder(dir, 'mac');
+      else await buildMacLocal(dir, name, id);
+    }
+  }
+})().catch(e => { console.error(e); process.exit(1); });

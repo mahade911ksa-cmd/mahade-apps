@@ -1,0 +1,11 @@
+{
+  "appId": "bishwo-monitor",
+  "displayName": "বিশ্ব মনিটর",
+  "dataDirName": "BishwoMonitor",
+  "width": 1500,
+  "height": 950,
+  "minWidth": 950,
+  "minHeight": 620,
+  "userAgent": "BishwoMonitor/1.0",
+  "version": "1.2.0"
+}

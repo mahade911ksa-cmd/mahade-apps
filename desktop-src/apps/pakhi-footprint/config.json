@@ -1,0 +1,11 @@
+{
+  "appId": "pakhi-footprint",
+  "displayName": "পাখি ফুটপ্রিন্ট",
+  "dataDirName": "PakhiFootprint",
+  "width": 1600,
+  "height": 980,
+  "minWidth": 1000,
+  "minHeight": 640,
+  "userAgent": "PakhiFootprint/1.0",
+  "version": "1.2.0"
+}

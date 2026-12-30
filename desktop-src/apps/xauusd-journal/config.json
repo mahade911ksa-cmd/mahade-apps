@@ -1,0 +1,11 @@
+{
+  "appId": "xauusd-journal",
+  "displayName": "XAUUSD ট্রেড জার্নাল",
+  "dataDirName": "XauusdTradeJournal",
+  "width": 1400,
+  "height": 900,
+  "minWidth": 900,
+  "minHeight": 600,
+  "userAgent": "XauusdJournal/1.0",
+  "version": "1.2.0"
+}

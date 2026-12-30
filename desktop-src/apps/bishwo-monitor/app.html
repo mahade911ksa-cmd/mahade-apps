@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বিশ্ব মনিটর</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#0a0e14; color:#e6edf3; font-family:"Nirmala UI","Hind Siliguri","Segoe UI",sans-serif; padding:14px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  h1 { font-size:30px; }
+  h1 .globe { color:#f5b942; }
+  .clockbox { text-align:right; }
+  #clock { font-size:30px; font-weight:700; font-variant-numeric:tabular-nums; }
+  #dateline { color:#8b98a5; font-size:15px; }
+  .badge { display:inline-block; padding:3px 12px; border-radius:999px; font-size:14px; font-weight:600; }
+  .open { background:#123524; color:#4ade80; }
+  .closed { background:#3a1d1d; color:#f87171; }
+  .grid { display:grid; grid-template-columns: 1.35fr 1fr; gap:12px; }
+  @media (max-width:1000px){ .grid{ grid-template-columns:1fr; } }
+  .panel { background:#11161f; border:1px solid #1f2937; border-radius:14px; padding:16px; margin-bottom:12px; }
+  .panel h2 { font-size:19px; color:#f5b942; margin-bottom:10px; }
+  .panel h2 .note { color:#8b98a5; font-size:13px; font-weight:400; }
+  #goldPrice { font-size:64px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.05; transition:color .25s; }
+  .flash-up { color:#4ade80 !important; }
+  .flash-down { color:#f87171 !important; }
+  .sub { color:#8b98a5; font-size:16px; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .sub b { color:#e6edf3; }
+  #spark { width:100%; height:90px; display:block; margin:10px 0 4px; }
+  .levels { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .lvl { background:#0d1219; border:1px solid #1f2937; border-radius:10px; padding:7px 12px; font-size:15px; font-variant-numeric:tabular-nums; }
+  .lvl span { color:#8b98a5; }
+  .res { color:#f87171; } .sup { color:#4ade80; } .piv { color:#f5b942; }
+  .mrow { display:flex; justify-content:space-between; align-items:baseline; padding:9px 2px; border-bottom:1px solid #1a2230; }
+  .mrow:last-child { border-bottom:none; }
+  .mname { font-size:18px; }
+  .mname small { color:#8b98a5; display:block; font-size:13px; }
+  .mprice { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; transition:color .25s; text-align:right; }
+  .mchg { font-size:15px; font-variant-numeric:tabular-nums; text-align:right; }
+  .up { color:#4ade80; } .down { color:#f87171; } .flat { color:#8b98a5; }
+  #countdown { font-size:22px; font-weight:700; color:#f5b942; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  td, th { padding:7px 6px; border-bottom:1px solid #1a2230; text-align:left; vertical-align:top; }
+  th { color:#8b98a5; font-weight:600; font-size:14px; }
+  .imp-High { color:#f87171; font-weight:700; }
+  .imp-Medium { color:#f5b942; font-weight:700; }
+  .headline { padding:8px 2px; border-bottom:1px solid #1a2230; }
+  .headline:last-child { border-bottom:none; }
+  .headline a { color:#e6edf3; text-decoration:none; font-size:17px; line-height:1.35; }
+  .headline a:hover { color:#f5b942; }
+  .hmeta { color:#8b98a5; font-size:13px; margin-top:2px; }
+  .sessions { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media (max-width:1000px){ .sessions{ grid-template-columns:repeat(2,1fr); } }
+  .sess { background:#0d1219; border:1px solid #1f2937; border-radius:12px; padding:12px; }
+  .sess .sname { font-size:18px; font-weight:700; }
+  .sess .stime { color:#8b98a5; font-size:14px; margin:3px 0; font-variant-numeric:tabular-nums; }
+  .bar { height:8px; background:#1a2230; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; background:#f5b942; border-radius:99px; }
+  .sess.on { border-color:#14532d; }
+  .sess.on .sname { color:#4ade80; }
+  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button { background:#1a2230; color:#e6edf3; border:1px solid #2b3648; border-radius:10px; padding:8px 16px; font-size:16px; cursor:pointer; font-family:inherit; }
+  button:hover { background:#232f42; }
+  label.chk { font-size:16px; color:#c9d4e0; cursor:pointer; }
+  footer { color:#8b98a5; font-size:14px; text-align:center; padding:8px 4px 2px; line-height:1.6; }
+  .stale { color:#f5b942; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><span class="globe">🌍</span> বিশ্ব মনিটর</h1>
+    <div class="sub">গোল্ড ও বিশ্ব বাজারের লাইভ ছবি</div>
+  </div>
+  <div class="clockbox">
+    <div id="clock">--:--:--</div>
+    <div id="dateline"></div>
+    <div style="margin-top:5px"><span id="marketBadge" class="badge closed">মার্কেট…</span></div>
+  </div>
+</header>
+
+<div class="grid">
+  <div>
+    <section class="panel">
+      <h2>🥇 গোল্ড (XAUUSD) <span class="note">প্রতি সেকেন্ডে লাইভ · Swissquote স্পট</span></h2>
+      <div id="goldPrice">—</div>
+      <div class="sub" id="goldSub">দাম আসছে…</div>
+      <canvas id="spark" width="900" height="180"></canvas>
+      <div class="levels" id="levels"></div>
+      <div class="sub" id="goldUpdated"></div>
+    </section>
+
+    <section class="panel">
+      <h2>🕐 ফরেক্স সেশন <span class="note" id="sessNote"></span></h2>
+      <div class="sessions" id="sessions"></div>
+    </section>
+
+    <section class="panel">
+      <h2>📰 বিশ্ব সংবাদ <span class="note">BBC · Al Jazeera · প্রতি ঘণ্টায় আপডেট</span></h2>
+      <div id="headlines"><div class="sub">খবর আসছে…</div></div>
+    </section>
+  </div>
+
+  <div>
+    <section class="panel">
+      <h2>📊 মার্কেট</h2>
+      <div class="mrow"><div class="mname">ডলার ইনডেক্স (DXY)<small>প্রতি মিনিটে আপডেট</small></div>
+        <div><div class="mprice" id="dxyPrice">—</div><div class="mchg" id="dxyChg"></div></div></div>
+      <div class="mrow"><div class="mname">তেল (WTI)<small>প্রতি মিনিটে আপডেট</small></div>
+        <div><div class="mprice" id="oilPrice">—</div><div class="mchg" id="oilChg"></div></div></div>
+      <div class="mrow"><div class="mname">সিলভার (XAGUSD)<small>প্রতি সেকেন্ডে লাইভ</small></div>
+        <div><div class="mprice" id="silverPrice">—</div><div class="mchg" id="silverChg"></div></div></div>
+      <div class="mrow"><div class="mname">বিটকয়েন (BTC)<small>প্রতি সেকেন্ডে লাইভ</small></div>
+        <div><div class="mprice" id="btcPrice">—</div><div class="mchg" id="btcChg"></div></div></div>
+      <div class="sub" id="marketUpdated"></div>
+    </section>
+
+    <section class="panel">
+      <h2>🗓️ নিউজ ক্যালেন্ডার <span class="note">USD · High/Medium</span></h2>
+      <div class="sub">পরের বড় খবর: <b id="nextEvent">—</b></div>
+      <div id="countdown"></div>
+      <table><thead><tr><th>সময়</th><th>খবর</th><th>প্রভাব</th><th>Forecast</th><th>Previous</th></tr></thead>
+      <tbody id="calBody"><tr><td colspan="5" class="sub">ক্যালেন্ডার আসছে…</td></tr></tbody></table>
+      <div class="sub" id="calUpdated"></div>
+    </section>
+
+    <section class="panel">
+      <h2>⚙️ সেটিংস</h2>
+      <div class="toolbar">
+        <button id="fsBtn">⛶ ফুলস্ক্রিন (F11)</button>
+        <label class="chk"><input type="checkbox" id="autostart"> কম্পিউটার চালু হলে নিজে খুলবে</label>
+      </div>
+      <div class="sub" style="margin-top:8px">ফুলস্ক্রিন থেকে বের হতে Esc চাপো। অ্যাপ খোলা থাকলে স্ক্রিন ঘুমাবে না।</div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  তথ্য শুধু দেখার জন্য, Buy/Sell পরামর্শ নয়। কিছু ফিডে সামান্য দেরি থাকতে পারে — ট্রেডের আগে ব্রোকারের (XM) দাম মিলিয়ে নাও।<br>
+  উৎস: Swissquote (গোল্ড/সিলভার স্পট), Coinbase (বিটকয়েন), Yahoo Finance (DXY/তেল), Forex Factory ক্যালেন্ডার, BBC ও Al Jazeera।
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+const bn = s => String(s).replace(/[0-9]/g, d => BN_DIGITS[d]);
+const fmt = (n, dec=2) => n==null || isNaN(n) ? "—" :
+  n.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+
+// ---- native bridge ----
+let seq = 0; const pending = {};
+window.__nativeReply = msg => {
+  const p = pending[msg.id]; if (!p) return; delete pending[msg.id];
+  msg.ok ? p.resolve(msg.result) : p.reject(new Error(msg.result || "native error"));
+};
+function native(cmd, payload) {
+  return new Promise((resolve, reject) => {
+    const id = "m" + (++seq);
+    pending[id] = { resolve, reject };
+    setTimeout(() => { if (pending[id]) { delete pending[id]; reject(new Error("timeout")); } }, 25000);
+    window.chrome.webview.postMessage({ id, cmd, payload: payload || {} });
+  });
+}
+
+// ---- clock + market status ----
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+const tzLabel = tz === "Asia/Riyadh" ? "রিয়াদ সময়" : tz === "Asia/Dhaka" ? "বাংলাদেশ সময়" : tz;
+function tickClock() {
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString("en-GB", { hour12:false });
+  $("dateline").textContent = now.toLocaleDateString("bn-BD",
+    { weekday:"long", day:"numeric", month:"long", year:"numeric" }) + " · " + tzLabel;
+  // Gold market: closed Sat, opens Sun ~22:00 UTC, daily break ~21:00-22:00 UTC (approx).
+  const d = now.getUTCDay(), h = now.getUTCHours();
+  let open = true;
+  if (d === 6) open = false;
+  else if (d === 0 && h < 22) open = false;
+  else if (d === 5 && h >= 21) open = false;
+  else if (h === 21) open = false;
+  const b = $("marketBadge");
+  b.textContent = open ? "● গোল্ড মার্কেট খোলা" : "● গোল্ড মার্কেট বন্ধ";
+  b.className = "badge " + (open ? "open" : "closed");
+  updateCountdown();
+  renderSessions();
+}
+
+// ---- per-second prices ----
+let lastGold = null, lastSilver = null, lastBtc = null;
+let goldTicks = [];
+let goldDay = { high:null, low:null, prevClose:null };
+let lastLiveOk = 0;
+
+function flash(el, dir) {
+  el.classList.remove("flash-up","flash-down");
+  void el.offsetWidth;
+  el.classList.add(dir > 0 ? "flash-up" : "flash-down");
+  setTimeout(() => el.classList.remove("flash-up","flash-down"), 450);
+}
+function swissMid(arr) {
+  try {
+    const p = arr[0].spreadProfilePrices[0];
+    return { bid:p.bid, ask:p.ask, mid:(p.bid+p.ask)/2 };
+  } catch { return null; }
+}
+async function pollLive() {
+  try {
+    const r = await native("livePrices");
+    let any = false;
+    const g = swissMid(r.xau);
+    if (g) {
+      any = true;
+      const el = $("goldPrice");
+      if (lastGold != null && g.mid !== lastGold) flash(el, g.mid - lastGold);
+      el.textContent = "$" + fmt(g.mid);
+      let chg = "";
+      if (goldDay.prevClose) {
+        const diff = g.mid - goldDay.prevClose, pct = diff / goldDay.prevClose * 100;
+        const cls = diff >= 0 ? "up" : "down";
+        chg = ` · <span class="${cls}">${diff>=0?"+":""}${fmt(diff)} (${diff>=0?"+":""}${fmt(pct)}%)</span>`;
+      }
+      $("goldSub").innerHTML = `বিড <b>${fmt(g.bid)}</b> · আস্ক <b>${fmt(g.ask)}</b>${chg}`;
+      lastGold = g.mid;
+      goldTicks.push(g.mid); if (goldTicks.length > 240) goldTicks.shift();
+      drawSpark();
+    }
+    const s = swissMid(r.xag);
+    if (s) {
+      any = true;
+      const el = $("silverPrice");
+      if (lastSilver != null && s.mid !== lastSilver) flash(el, s.mid - lastSilver);
+      el.textContent = "$" + fmt(s.mid, 3);
+      $("silverChg").textContent = `বিড ${fmt(s.bid,3)} · আস্ক ${fmt(s.ask,3)}`;
+      lastSilver = s.mid;
+    }
+    const btcAmt = r.btc && r.btc.data ? parseFloat(r.btc.data.amount) : NaN;
+    if (!isNaN(btcAmt)) {
+      any = true;
+      const el = $("btcPrice");
+      if (lastBtc != null && btcAmt !== lastBtc) flash(el, btcAmt - lastBtc);
+      el.textContent = "$" + fmt(btcAmt, 0);
+      lastBtc = btcAmt;
+    }
+    if (any) {
+      lastLiveOk = Date.now();
+      $("goldUpdated").textContent = "সর্বশেষ আপডেট: " +
+        new Date().toLocaleTimeString("en-GB",{hour12:false}) + " (" + tzLabel + ")";
+    }
+  } catch (e) { /* keep last real values */ }
+  if (lastLiveOk && Date.now() - lastLiveOk > 15000) {
+    $("goldUpdated").innerHTML = '<span class="stale">⚠ লাইভ ফিডে সমস্যা — শেষ পাওয়া দাম দেখাচ্ছে, ইন্টারনেট দেখো।</span>';
+  }
+}
+function drawSpark() {
+  const c = $("spark"), ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+  if (goldTicks.length < 2) return;
+  const min = Math.min(...goldTicks), max = Math.max(...goldTicks);
+  const pad = (max-min)*0.15 || 1;
+  const x = i => i/(goldTicks.length-1)*W;
+  const y = v => H - ((v-(min-pad))/((max+pad)-(min-pad)))*H;
+  ctx.beginPath();
+  goldTicks.forEach((v,i) => i ? ctx.lineTo(x(i),y(v)) : ctx.moveTo(x(i),y(v)));
+  ctx.strokeStyle = goldTicks[goldTicks.length-1] >= goldTicks[0] ? "#4ade80" : "#f87171";
+  ctx.lineWidth = 3; ctx.stroke();
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  ctx.fillStyle = "rgba(245,185,66,0.08)"; ctx.fill();
+}
+
+// ---- per-minute market (DXY, oil, gold futures day range/pivots) ----
+function yahooMeta(j) {
+  try { return j.chart.result[0].meta; } catch { return null; }
+}
+function setMinute(priceId, chgId, meta, dec) {
+  if (!meta || meta.regularMarketPrice == null) return;
+  $(priceId).textContent = fmt(meta.regularMarketPrice, dec);
+  const prev = meta.chartPreviousClose ?? meta.previousClose;
+  if (prev) {
+    const diff = meta.regularMarketPrice - prev, pct = diff/prev*100;
+    const el = $(chgId);
+    el.textContent = `${diff>=0?"+":""}${fmt(diff,dec)} (${diff>=0?"+":""}${fmt(pct)}%)`;
+    el.className = "mchg " + (diff > 0 ? "up" : diff < 0 ? "down" : "flat");
+  }
+}
+async function pollMinute() {
+  try {
+    const r = await native("marketMinute");
+    setMinute("dxyPrice","dxyChg", yahooMeta(r.dxy), 2);
+    setMinute("oilPrice","oilChg", yahooMeta(r.oil), 2);
+    const gm = yahooMeta(r.goldFutures);
+    if (gm) {
+      goldDay.prevClose = gm.chartPreviousClose ?? gm.previousClose ?? goldDay.prevClose;
+      // Day high/low from intraday series when present.
+      try {
+        const q = r.goldFutures.chart.result[0].indicators.quote[0];
+        const highs = (q.high||[]).filter(v => v != null);
+        const lows = (q.low||[]).filter(v => v != null);
+        if (highs.length) goldDay.high = Math.max(...highs);
+        if (lows.length) goldDay.low = Math.min(...lows);
+      } catch {}
+      renderLevels(gm.regularMarketPrice);
+    }
+    $("marketUpdated").textContent = "DXY/তেল সর্বশেষ আপডেট: " +
+      new Date().toLocaleTimeString("en-GB",{hour12:false});
+  } catch (e) { /* keep last values */ }
+}
+function renderLevels(futuresPrice) {
+  const { high, low, prevClose } = goldDay;
+  if (!high || !low || !prevClose) return;
+  const close = futuresPrice || lastGold || prevClose;
+  const P = (high + low + close) / 3;
+  const R1 = 2*P - low, S1 = 2*P - high;
+  const R2 = P + (high - low), S2 = P - (high - low);
+  $("levels").innerHTML =
+    `<div class="lvl"><span>দিনের হাই</span> ${fmt(high)}</div>` +
+    `<div class="lvl"><span>দিনের লো</span> ${fmt(low)}</div>` +
+    `<div class="lvl res"><span>R2</span> ${fmt(R2)}</div>` +
+    `<div class="lvl res"><span>R1</span> ${fmt(R1)}</div>` +
+    `<div class="lvl piv"><span>পিভট</span> ${fmt(P)}</div>` +
+    `<div class="lvl sup"><span>S1</span> ${fmt(S1)}</div>` +
+    `<div class="lvl sup"><span>S2</span> ${fmt(S2)}</div>`;
+}
+
+// ---- news calendar ----
+let calEvents = [], nextHigh = null;
+async function loadCalendar(force) {
+  try {
+    const r = await native("fetchCalendar", { force: !!force });
+    if (!r.data) throw new Error(r.error || "no data");
+    const now = Date.now();
+    calEvents = r.data
+      .filter(e => e.country === "USD" && (e.impact === "High" || e.impact === "Medium"))
+      .map(e => ({ ...e, t: new Date(e.date).getTime() }))
+      .filter(e => e.t > now - 3600_000)
+      .sort((a,b) => a.t - b.t)
+      .slice(0, 10);
+    nextHigh = calEvents.find(e => e.impact === "High" && e.t > now) || null;
+    $("calBody").innerHTML = calEvents.length ? calEvents.map(e => {
+      const d = new Date(e.t);
+      const when = d.toLocaleDateString("bn-BD",{weekday:"short",day:"numeric",month:"short"}) +
+        " " + d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false});
+      return `<tr><td>${when}</td><td>${e.title}</td>` +
+        `<td class="imp-${e.impact}">${e.impact === "High" ? "🔴 High" : "🟠 Medium"}</td>` +
+        `<td>${e.forecast || "—"}</td><td>${e.previous || "—"}</td></tr>`;
+    }).join("") : '<tr><td colspan="5" class="sub">আসন্ন বড় USD খবর নেই।</td></tr>';
+    $("nextEvent").textContent = nextHigh ? nextHigh.title : "—";
+    $("calUpdated").textContent = "ক্যালেন্ডার আপডেট: " +
+      new Date(r.fetchedAt).toLocaleString("bn-BD") + (r.fromCache ? " (ক্যাশ)" : "");
+    updateCountdown();
+  } catch (e) {
+    $("calBody").innerHTML = '<tr><td colspan="5" class="sub stale">ক্যালেন্ডার আনা যায়নি — ইন্টারনেট দেখো।</td></tr>';
+  }
+}
+function updateCountdown() {
+  if (!nextHigh) { $("countdown").textContent = ""; return; }
+  let s = Math.floor((nextHigh.t - Date.now()) / 1000);
+  if (s <= 0) { $("countdown").textContent = "খবর প্রকাশের সময় হয়ে গেছে!"; return; }
+  const d = Math.floor(s/86400); s %= 86400;
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
+  $("countdown").textContent = "⏳ আর " +
+    (d ? bn(d) + " দিন " : "") + bn(h) + " ঘণ্টা " + bn(m) + " মিনিট " + bn(sec) + " সেকেন্ড";
+}
+
+// ---- headlines ----
+function parseRss(xml, source) {
+  if (!xml) return [];
+  try {
+    const doc = new DOMParser().parseFromString(xml, "text/xml");
+    return [...doc.querySelectorAll("item")].slice(0, 15).map(it => ({
+      title: it.querySelector("title")?.textContent?.trim() || "",
+      link: it.querySelector("link")?.textContent?.trim() || "#",
+      date: new Date(it.querySelector("pubDate")?.textContent || 0).getTime(),
+      source
+    })).filter(x => x.title);
+  } catch { return []; }
+}
+async function loadHeadlines(force) {
+  try {
+    const r = await native("fetchHeadlines", { force: !!force });
+    if (!r.data) throw new Error(r.error || "no data");
+    const items = [...parseRss(r.data.bbc, "BBC"), ...parseRss(r.data.aljazeera, "Al Jazeera")]
+      .sort((a,b) => b.date - a.date).slice(0, 12);
+    $("headlines").innerHTML = items.length ? items.map(x =>
+      `<div class="headline"><a href="${x.link}" target="_blank">${x.title}</a>` +
+      `<div class="hmeta">${x.source} · ${x.date ? new Date(x.date).toLocaleString("bn-BD") : ""}</div></div>`
+    ).join("") : '<div class="sub">খবর পাওয়া যায়নি।</div>';
+  } catch (e) {
+    $("headlines").innerHTML = '<div class="sub stale">খবর আনা যায়নি — ইন্টারনেট দেখো।</div>';
+  }
+}
+
+// ---- forex sessions (DST-aware via Intl) ----
+const SESSIONS = [
+  { name:"সিডনি", zone:"Australia/Sydney", open:7, close:16 },
+  { name:"টোকিও", zone:"Asia/Tokyo", open:9, close:18 },
+  { name:"লন্ডন", zone:"Europe/London", open:8, close:17 },
+  { name:"নিউইয়র্ক", zone:"America/New_York", open:8, close:17 }
+];
+// Convert a wall-clock time in a zone (today) to a UTC timestamp.
+function zonedToUtc(zone, hour) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone:zone, year:"numeric",
+    month:"2-digit", day:"2-digit" }).formatToParts(now);
+  const get = t => +parts.find(p => p.type === t).value;
+  let guess = Date.UTC(get("year"), get("month")-1, get("day"), hour, 0, 0);
+  for (let i = 0; i < 2; i++) {
+    const local = new Date(new Date(guess).toLocaleString("en-US", { timeZone:zone }));
+    const diff = Date.UTC(get("year"), get("month")-1, get("day"), hour, 0, 0) -
+                 Date.UTC(local.getFullYear(), local.getMonth(), local.getDate(),
+                          local.getHours(), local.getMinutes(), local.getSeconds());
+    guess += diff;
+  }
+  return guess;
+}
+let sessCache = { at:0, html:"" };
+function renderSessions() {
+  if (Date.now() - sessCache.at < 20000 && sessCache.html) return;
+  const now = Date.now();
+  const dow = new Date().getUTCDay();
+  const weekend = dow === 6 || (dow === 0 && new Date().getUTCHours() < 22) ||
+                  (dow === 5 && new Date().getUTCHours() >= 21);
+  $("sessNote").textContent = weekend ? "সাপ্তাহিক ছুটি — মার্কেট বন্ধ" : tzLabel + " অনুযায়ী সময়";
+  const html = SESSIONS.map(s => {
+    let openT = zonedToUtc(s.zone, s.open);
+    let closeT = zonedToUtc(s.zone, s.close);
+    if (closeT <= openT) closeT += 86400_000;
+    if (now > closeT) { openT += 86400_000; closeT += 86400_000; }
+    const on = !weekend && now >= openT && now < closeT;
+    const pct = on ? Math.min(100, (now-openT)/(closeT-openT)*100) : 0;
+    const fmtT = t => new Date(t).toLocaleTimeString("en-GB",
+      { hour:"2-digit", minute:"2-digit", hour12:false });
+    let status;
+    if (weekend) status = "বন্ধ (ছুটি)";
+    else if (on) {
+      const mins = Math.round((closeT-now)/60000);
+      status = `● খোলা · বন্ধ হতে ${bn(Math.floor(mins/60))} ঘণ্টা ${bn(mins%60)} মিনিট`;
+    } else {
+      const mins = Math.round((openT-now)/60000);
+      status = `○ বন্ধ · খুলতে ${bn(Math.floor(mins/60))} ঘণ্টা ${bn(mins%60)} মিনিট`;
+    }
+    return `<div class="sess ${on?"on":""}"><div class="sname">${s.name}</div>` +
+      `<div class="stime">${fmtT(openT)} – ${fmtT(closeT)}</div>` +
+      `<div class="stime">${status}</div>` +
+      `<div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("");
+  if (html !== sessCache.html) { $("sessions").innerHTML = html; sessCache.html = html; }
+  sessCache.at = Date.now();
+}
+
+// ---- settings ----
+$("fsBtn").onclick = () => native("fullscreen").catch(()=>{});
+$("autostart").onchange = e => native("setAutostart", { enabled: e.target.checked }).catch(()=>{});
+native("getAutostart").then(v => { $("autostart").checked = !!v; }).catch(()=>{});
+
+// ---- start ----
+tickClock(); setInterval(tickClock, 1000);
+pollLive(); setInterval(pollLive, 1000);
+pollMinute(); setInterval(pollMinute, 60000);
+loadCalendar(false); setInterval(() => loadCalendar(false), 3600_000);
+loadHeadlines(false); setInterval(() => loadHeadlines(false), 3600_000);
+</script>
+</body>
+</html>

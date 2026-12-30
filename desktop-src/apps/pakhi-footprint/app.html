@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>পাখি ফুটপ্রিন্ট</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Nirmala UI", sans-serif; background:#0a0e14; color:#e6edf3;
+         height:100vh; display:flex; flex-direction:column; overflow:hidden; font-size:15px; }
+  button { font-family: inherit; cursor:pointer; }
+  /* ---------- top bar ---------- */
+  #topbar { display:flex; align-items:center; gap:18px; padding:10px 18px; background:#101722;
+            border-bottom:2px solid #1e2a3a; flex-wrap:wrap; }
+  #instName { font-size:26px; font-weight:700; color:#ffd54f; white-space:nowrap; }
+  #livePrice { font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; min-width:190px; }
+  #livePrice.up { color:#2ecc71; } #livePrice.down { color:#ff5252; }
+  .stat { font-size:14px; color:#9fb3c8; line-height:1.35; white-space:nowrap; }
+  .stat b { color:#e6edf3; font-size:16px; font-variant-numeric:tabular-nums; }
+  #clock { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .badge { padding:3px 12px; border-radius:20px; font-weight:700; font-size:14px; }
+  .open { background:#14532d; color:#4ade80; } .closed { background:#5b1a1a; color:#f87171; }
+  #stale { color:#ffb020; font-weight:700; display:none; }
+  .spacer { flex:1; }
+  .tbtn { background:#1b2739; color:#e6edf3; border:1px solid #2c3e57; border-radius:8px;
+          padding:9px 16px; font-size:15px; font-weight:600; }
+  .tbtn:hover { background:#24344d; }
+  .tbtn.warn { border-color:#7a4a12; color:#ffb020; }
+  /* ---------- controls ---------- */
+  #controls { display:flex; align-items:center; gap:22px; padding:9px 18px; background:#0d141f;
+              border-bottom:1px solid #1e2a3a; flex-wrap:wrap; }
+  .ctlLabel { color:#9fb3c8; font-size:14px; font-weight:700; margin-right:6px; }
+  .chip { background:#16202f; color:#c9d6e4; border:1px solid #2c3e57; border-radius:8px;
+          padding:7px 15px; font-size:16px; font-weight:700; margin-right:5px; }
+  .chip:hover { background:#1f2f47; }
+  .chip.sel { background:#b8860b; border-color:#ffd54f; color:#111; }
+  .chip.quick.sel { background:#14532d; border-color:#4ade80; color:#eafff1; }
+  /* ---------- main layout ---------- */
+  #main { flex:1; display:flex; min-height:0; }
+  #sidebar { width:268px; min-width:268px; background:#0d141f; border-right:1px solid #1e2a3a;
+             display:flex; flex-direction:column; }
+  #search { margin:10px; padding:9px 12px; font-size:15px; border-radius:8px;
+            border:1px solid #2c3e57; background:#101a29; color:#e6edf3; font-family:inherit; }
+  #instList { flex:1; overflow-y:auto; padding-bottom:16px; }
+  .groupHead { padding:12px 14px 5px; font-size:15px; font-weight:800; color:#ffd54f; }
+  .instRow { display:flex; justify-content:space-between; align-items:center; gap:8px;
+             padding:7px 14px; cursor:pointer; border-left:4px solid transparent; }
+  .instRow:hover { background:#16202f; }
+  .instRow.sel { background:#1d2c44; border-left-color:#ffd54f; }
+  .instRow .sym { font-weight:700; font-size:15px; }
+  .instRow .nm { color:#8fa5bb; font-size:13px; }
+  .instRow .px { font-variant-numeric:tabular-nums; font-size:14px; color:#c9d6e4; }
+  .instRow .px.up { color:#2ecc71; } .instRow .px.down { color:#ff5252; }
+  /* ---------- chart ---------- */
+  #chartWrap { flex:1; overflow:auto; position:relative; background:#0a0e14; }
+  #chart { display:flex; align-items:flex-start; min-width:max-content; padding:0 10px 14px 0; }
+  .col { width:126px; min-width:126px; }
+  .axisCol { width:92px; min-width:92px; position:sticky; left:0; z-index:5; background:#0d141f; }
+  .chead { position:sticky; top:0; z-index:4; background:#101a29; border-bottom:2px solid #2c3e57;
+           padding:7px 6px; text-align:center; min-height:86px; }
+  .axisCol .chead { z-index:6; color:#9fb3c8; font-weight:700; font-size:14px;
+                    display:flex; align-items:center; justify-content:center; }
+  .chead .ctime { font-size:16px; font-weight:800; color:#ffd54f; }
+  .chead .cdate { font-size:12px; color:#8fa5bb; }
+  .chead .ohlc { font-size:12.5px; color:#9fb3c8; font-variant-numeric:tabular-nums; line-height:1.45; }
+  .chead .ohlc b { color:#e6edf3; }
+  .chead.live { background:#1a2a17; border-bottom-color:#4ade80; }
+  .cell { height:24px; display:flex; align-items:center; justify-content:center;
+          font-size:14.5px; font-weight:700; font-variant-numeric:tabular-nums;
+          border-bottom:1px solid #141d2b; border-right:1px solid #141d2b; white-space:nowrap; }
+  .axisCell { justify-content:flex-end; padding-right:9px; color:#9fb3c8; font-size:13.5px;
+              font-weight:600; background:#0d141f; }
+  .axisCell.pocAxis { color:#ffd54f; font-weight:800; }
+  .cell.poc { outline:2px solid #ffd54f; outline-offset:-2px; color:#ffe082; }
+  .cell.imbBuy { background:#0f7a3d !important; color:#fff; }
+  .cell.imbSell { background:#b71c1c !important; color:#fff; }
+  .deltaRow { height:30px; display:flex; align-items:center; justify-content:center;
+              font-size:16px; font-weight:800; background:#101a29; border-top:2px solid #2c3e57;
+              font-variant-numeric:tabular-nums; }
+  .deltaRow.pos { color:#2ecc71; } .deltaRow.neg { color:#ff5252; }
+  #emptyMsg { padding:60px 30px; text-align:center; color:#9fb3c8; font-size:18px; line-height:1.8; }
+  #rowWarn { display:none; padding:7px 18px; background:#3a2a08; color:#ffb020; font-weight:700; }
+  /* ---------- help modal ---------- */
+  #helpModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:50;
+               align-items:center; justify-content:center; }
+  #helpBox { background:#101a29; border:1px solid #2c3e57; border-radius:14px; max-width:760px;
+             max-height:88vh; overflow-y:auto; padding:28px 34px; font-size:16.5px; line-height:1.75; }
+  #helpBox h2 { color:#ffd54f; margin-bottom:12px; font-size:24px; }
+  #helpBox li { margin-left:22px; margin-bottom:7px; }
+  #helpBox .closeRow { margin-top:18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  label.chk { display:flex; gap:8px; align-items:center; cursor:pointer; }
+  ::-webkit-scrollbar { width:12px; height:12px; }
+  ::-webkit-scrollbar-thumb { background:#2c3e57; border-radius:6px; }
+  ::-webkit-scrollbar-track { background:#0d141f; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div>
+    <div id="instName">গোল্ড · XAU/USD</div>
+    <div class="stat" id="instSub">ফুটপ্রিন্ট চার্ট</div>
+  </div>
+  <div id="livePrice">—</div>
+  <div class="stat">Bid <b id="bidV">—</b><br>Ask <b id="askV">—</b></div>
+  <div class="stat">Spread <b id="spreadV">—</b><br><span id="stale">⚠ পুরনো ডেটা</span><span id="fresh">সর্বশেষ আপডেট: <b id="lastUpd">—</b></span></div>
+  <div class="stat">জমা টিক <b id="tickCount">0</b><br><span id="pauseState"></span></div>
+  <div class="spacer"></div>
+  <div class="stat" style="text-align:right">
+    <div id="clock">--:--:--</div>
+    <div id="dateline"></div>
+  </div>
+  <span class="badge closed" id="mktBadge">বাজার —</span>
+</div>
+
+<div id="controls">
+  <div id="quickChips"><span class="ctlLabel">দ্রুত:</span></div>
+  <div id="tfChips"><span class="ctlLabel">টাইমফ্রেম:</span></div>
+  <div id="stepChips"><span class="ctlLabel">দামের ধাপ:</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="pauseBtn">⏸ বিরতি</button>
+  <button class="tbtn warn" id="clearBtn">🗑 মুছে ফেলো</button>
+  <button class="tbtn" id="fsBtn">⛶ ফুল স্ক্রিন (F11)</button>
+  <button class="tbtn" id="helpBtn">❓ সাহায্য</button>
+</div>
+
+<div id="rowWarn"></div>
+
+<div id="main">
+  <div id="sidebar">
+    <input id="search" placeholder="🔍 পেয়ার খুঁজো (যেমন EUR)">
+    <div id="instList"></div>
+  </div>
+  <div id="chartWrap"><div id="chart"></div></div>
+</div>
+
+<div id="helpModal">
+  <div id="helpBox">
+    <h2>পাখি ফুটপ্রিন্ট — সাহায্য ও সীমাবদ্ধতা</h2>
+    <ul>
+      <li>প্রতিটা ক্যান্ডেলের ভিতরে প্রতি দামের সারিতে <b>Sell × Buy</b> টিক দেখায়। সবুজ মানে ওই দামে Buy টিক বেশি, লাল মানে Sell টিক বেশি।</li>
+      <li><b>সোনালি ঘর (POC)</b> = ওই ক্যান্ডেলে সবচেয়ে বেশি টিক জমা দামের সারি।</li>
+      <li><b>গাঢ় সবুজ/লাল ঘর</b> = Imbalance, একদিকের টিক অন্যদিকের অন্তত ৩ গুণ।</li>
+      <li><b>Delta</b> = Buy টিক − Sell টিক। ধনাত্মক হলে ক্রেতার চাপ বেশি বোঝায়।</li>
+      <li>এটা <b>আসল ভলিউম নয়</b> — ফরেক্সে কেন্দ্রীয় ভলিউম নেই। দাম বাড়লে Buy টিক, কমলে Sell টিক ধরে হিসাব করা আনুমানিক ছবি (tick approximation)। শুধু এটা দেখে ট্রেড নিও না।</li>
+      <li>টিক জমে <b>শুধু অ্যাপ খোলা থাকলেই</b>, আর একবারে শুধু বেছে নেওয়া ইন্সট্রুমেন্টটার। প্রতি ইন্সট্রুমেন্টের টিক আলাদা সংরক্ষিত থাকে (সর্বোচ্চ প্রায় ২৪ ঘণ্টা), অ্যাপ আবার খুললে ফিরে আসে।</li>
+      <li><b>H1/H4</b> ক্যান্ডেল পুরো ভরতে অ্যাপটা অনেকক্ষণ খোলা রাখতে হবে, নাহলে শুধু খোলা থাকার সময়টুকুর টিকই দেখাবে।</li>
+      <li>ছোট টাইমফ্রেমে (M1/M5) ছোট দামের ধাপ, বড় টাইমফ্রেমে (H1/H4) বড় ধাপ ভালো। কারেন্সি পেয়ারে ধাপ pip-এ, কমোডিটিতে ডলারে।</li>
+      <li>বাম পাশের তালিকায় সব পেয়ারের দাম ধাপে ধাপে আপডেট হয়, তাই কোনোটা একটু পুরনো হতে পারে। বেছে নেওয়া পেয়ারটা প্রতি সেকেন্ডে আপডেট হয়।</li>
+      <li><b>F11</b> ফুল স্ক্রিন, <b>Esc</b> বের হওয়া। জানালার আকার/অবস্থান মনে রাখা হয়। অ্যাপ চললে স্ক্রিন ঘুমায় না।</li>
+    </ul>
+    <div class="closeRow">
+      <label class="chk"><input type="checkbox" id="autostartChk"> কম্পিউটার চালু হলে অ্যাপটা নিজে খুলুক</label>
+      <div class="spacer"></div>
+      <button class="tbtn" id="helpClose">বন্ধ করো</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ================= instruments (all verified live on Swissquote BBO) ================= */
+const COMM = [
+  { s:"XAU/USD", n:"গোল্ড",     dec:2, steps:[0.5,1,2,5],       stepUnit:"$" },
+  { s:"XAG/USD", n:"সিলভার",    dec:3, steps:[0.02,0.05,0.1,0.25], stepUnit:"$" },
+  { s:"OIL/USD", n:"অয়েল",     dec:2, steps:[0.02,0.05,0.1,0.25], stepUnit:"$" },
+  { s:"XPT/USD", n:"প্লাটিনাম", dec:2, steps:[0.5,1,2,5],       stepUnit:"$" },
+  { s:"XPD/USD", n:"প্যালাডিয়াম",dec:2, steps:[0.5,1,2,5],      stepUnit:"$" },
+];
+const MAJORS = ["EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","NZD/USD"];
+const CROSSES = ["EUR/GBP","EUR/JPY","EUR/CHF","EUR/AUD","EUR/CAD","EUR/NZD",
+  "GBP/JPY","GBP/CHF","GBP/AUD","GBP/CAD","GBP/NZD",
+  "AUD/JPY","AUD/CHF","AUD/CAD","AUD/NZD",
+  "CAD/JPY","CAD/CHF","NZD/CAD","NZD/JPY","NZD/CHF","CHF/JPY"];
+const EXOTICS = ["USD/TRY","USD/ZAR","USD/SGD","USD/HKD","USD/MXN","USD/PLN","USD/SEK",
+  "USD/NOK","USD/DKK","USD/HUF","USD/CZK","USD/ILS","USD/CNH",
+  "EUR/TRY","EUR/PLN","EUR/SEK","EUR/NOK","EUR/DKK","EUR/HUF","EUR/CZK","EUR/ZAR",
+  "GBP/TRY","SGD/JPY"];
+
+function fxInst(s) {
+  const q = s.split("/")[1];
+  const pip = (q === "JPY" || q === "HUF") ? 0.01 : 0.0001;
+  const dec = q === "JPY" ? 3 : q === "HUF" ? 2 : 5;
+  return { s, n:"", dec, pip, steps:[1,2,5,10].map(k => k * pip),
+           stepLabels:["1 pip","2 pip","5 pip","10 pip"] };
+}
+const GROUPS = [
+  { name:"কমোডিটি",   items: COMM },
+  { name:"মেজর পেয়ার", items: MAJORS.map(fxInst) },
+  { name:"ক্রস পেয়ার", items: CROSSES.map(fxInst) },
+  { name:"আরও পেয়ার",  items: EXOTICS.map(fxInst) },
+];
+const ALL = [];
+for (const g of GROUPS) for (const it of g.items) {
+  it.group = g.name; it.key = it.s.replace("/", ""); it.base = it.s.split("/")[0]; it.quote = it.s.split("/")[1];
+  ALL.push(it);
+}
+const BY_KEY = Object.fromEntries(ALL.map(i => [i.key, i]));
+const QUICK = ["XAUUSD","XAGUSD","OILUSD","EURUSD","GBPUSD","USDJPY"];
+const TFS = [ {label:"M1",sec:60}, {label:"M5",sec:300}, {label:"M15",sec:900},
+              {label:"M30",sec:1800}, {label:"H1",sec:3600}, {label:"H4",sec:14400} ];
+
+/* ================= state ================= */
+let sel = BY_KEY["XAUUSD"];
+let tfSec = 300;
+let stepIdx = 1;                 // index into sel.steps
+let paused = false;
+let lastBid = null, lastAsk = null, lastOkAt = 0, lastPriceDir = 0;
+let failStreak = 0;
+const ticksByKey = {};           // key -> [[tsMs, bid, dir], ...]
+const loadedKeys = new Set();
+let selectToken = 0;
+const MAX_TICKS = 60000, KEEP_MS = 24 * 3600 * 1000;
+
+/* ================= native bridge (falls back to localStorage in a browser) ================= */
+const pending = {}; let seq = 0;
+const hasNative = !!(window.chrome && window.chrome.webview);
+window.__nativeReply = msg => {
+  const p = pending[msg.id]; if (!p) return; delete pending[msg.id];
+  msg.ok ? p.resolve(msg.result) : p.reject(new Error(msg.result || "native error"));
+};
+function native(cmd, payload) {
+  return new Promise((resolve, reject) => {
+    const id = "m" + (++seq);
+    pending[id] = { resolve, reject };
+    setTimeout(() => { if (pending[id]) { delete pending[id]; reject(new Error("timeout")); } }, 25000);
+    window.chrome.webview.postMessage({ id, cmd, payload: payload || {} });
+  });
+}
+async function fetchQuote(inst) {
+  if (hasNative) {
+    const r = await native("getQuote", { base: inst.base, quote: inst.quote });
+    return parseBbo(r && r.data);
+  }
+  const resp = await fetch("https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/" +
+                           inst.base + "/" + inst.quote);
+  if (!resp.ok) throw new Error("http " + resp.status);
+  return parseBbo(await resp.json());
+}
+function parseBbo(data) {
+  if (!Array.isArray(data)) return null;
+  for (const prof of data) {
+    for (const sp of (prof.spreadProfilePrices || [])) {
+      if (sp.spreadProfile === "prime" && sp.bid > 0 && sp.ask > 0)
+        return { bid: sp.bid, ask: sp.ask };
+    }
+  }
+  for (const prof of data) {
+    for (const sp of (prof.spreadProfilePrices || [])) {
+      if (sp.bid > 0 && sp.ask > 0) return { bid: sp.bid, ask: sp.ask };
+    }
+  }
+  return null;
+}
+
+/* ================= tick persistence ================= */
+async function loadTicks(key) {
+  if (loadedKeys.has(key)) return;
+  loadedKeys.add(key);
+  try {
+    let raw;
+    if (hasNative) raw = await native("loadTicks", { symbol: key });
+    else raw = localStorage.getItem("fp-ticks-" + key) || "[]";
+    const arr = JSON.parse(raw || "[]");
+    ticksByKey[key] = Array.isArray(arr) ? prune(arr) : [];
+  } catch { ticksByKey[key] = ticksByKey[key] || []; }
+}
+function prune(arr) {
+  const cutoff = Date.now() - KEEP_MS;
+  let out = arr.filter(t => Array.isArray(t) && t[0] >= cutoff && t[1] > 0);
+  if (out.length > MAX_TICKS) out = out.slice(out.length - MAX_TICKS);
+  return out;
+}
+let saveTimer = null;
+function scheduleSave(key) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveTicks(key), 8000);
+}
+async function saveTicks(key) {
+  const data = JSON.stringify(prune(ticksByKey[key] || []));
+  try {
+    if (hasNative) await native("saveTicks", { symbol: key, data });
+    else localStorage.setItem("fp-ticks-" + key, data);
+  } catch { /* keep collecting; next save retries */ }
+}
+
+/* ================= formatting ================= */
+const fmt = (v, dec) => v == null ? "—" : v.toLocaleString("en-US",
+  { minimumFractionDigits: dec, maximumFractionDigits: dec });
+function rowDec() {
+  if (sel.stepUnit === "$") return sel.dec;
+  return sel.quote === "JPY" ? 2 : sel.quote === "HUF" ? 2 : 4;
+}
+function stepLabel(i) {
+  if (sel.stepLabels) return sel.stepLabels[i];
+  return "$" + sel.steps[i].toFixed(sel.steps[i] < 0.1 ? 2 : sel.steps[i] < 1 ? 2 : 0);
+}
+
+/* ================= sidebar ================= */
+const sidePx = {};   // key -> {bid, dir}
+function buildSidebar() {
+  const q = $("search").value.trim().toUpperCase().replace("/", "");
+  let html = "";
+  for (const g of GROUPS) {
+    const items = g.items.filter(i => !q || i.key.includes(q) || i.n.includes($("search").value.trim()));
+    if (!items.length) continue;
+    html += `<div class="groupHead">${g.name}</div>`;
+    for (const it of items) {
+      const px = sidePx[it.key];
+      html += `<div class="instRow ${it.key === sel.key ? "sel" : ""}" data-key="${it.key}">
+        <div><span class="sym">${it.s}</span>${it.n ? ` <span class="nm">${it.n}</span>` : ""}</div>
+        <div class="px ${px ? (px.dir > 0 ? "up" : px.dir < 0 ? "down" : "") : ""}" id="px-${it.key}">${px ? fmt(px.bid, it.dec) : "—"}</div>
+      </div>`;
+    }
+  }
+  $("instList").innerHTML = html || `<div style="padding:16px;color:#9fb3c8">কিছু পাওয়া যায়নি</div>`;
+  document.querySelectorAll(".instRow").forEach(el =>
+    el.addEventListener("click", () => selectInstrument(el.dataset.key)));
+}
+$("search").addEventListener("input", buildSidebar);
+
+/* Sidebar prices: 8 at a time, staggered, so the feed is not hammered. */
+let sideIdx = 0;
+async function sidebarCycle() {
+  const chunk = [];
+  for (let i = 0; i < 8; i++) chunk.push(ALL[(sideIdx + i) % ALL.length]);
+  sideIdx = (sideIdx + 8) % ALL.length;
+  try {
+    if (hasNative) {
+      const r = await native("getQuotes", { pairs: chunk.map(i => [i.base, i.quote]) });
+      for (const q of (r.quotes || [])) {
+        const parsed = parseBbo(q.data);
+        if (parsed) updateSidePx(q.symbol, parsed.bid);
+      }
+    } else {
+      for (const inst of chunk) {
+        const parsed = await fetchQuote(inst).catch(() => null);
+        if (parsed) updateSidePx(inst.key, parsed.bid);
+      }
+    }
+  } catch { /* next cycle retries */ }
+  setTimeout(sidebarCycle, 6000);
+}
+function updateSidePx(key, bid) {
+  const prev = sidePx[key];
+  sidePx[key] = { bid, dir: prev ? Math.sign(bid - prev.bid) : 0 };
+  const el = $("px-" + key);
+  if (el) {
+    el.textContent = fmt(bid, BY_KEY[key].dec);
+    el.className = "px " + (sidePx[key].dir > 0 ? "up" : sidePx[key].dir < 0 ? "down" : "");
+  }
+}
+
+/* ================= controls ================= */
+function buildChips() {
+  $("quickChips").innerHTML = `<span class="ctlLabel">দ্রুত:</span>` + QUICK.map(k => {
+    const it = BY_KEY[k];
+    return `<button class="chip quick ${k === sel.key ? "sel" : ""}" data-k="${k}">${it.n || it.s}</button>`;
+  }).join("");
+  $("tfChips").innerHTML = `<span class="ctlLabel">টাইমফ্রেম:</span>` + TFS.map(t =>
+    `<button class="chip ${t.sec === tfSec ? "sel" : ""}" data-tf="${t.sec}">${t.label}</button>`).join("");
+  $("stepChips").innerHTML = `<span class="ctlLabel">দামের ধাপ:</span>` + sel.steps.map((s, i) =>
+    `<button class="chip ${i === stepIdx ? "sel" : ""}" data-step="${i}">${stepLabel(i)}</button>`).join("");
+  document.querySelectorAll("#quickChips .chip").forEach(b =>
+    b.addEventListener("click", () => selectInstrument(b.dataset.k)));
+  document.querySelectorAll("#tfChips .chip").forEach(b =>
+    b.addEventListener("click", () => { tfSec = +b.dataset.tf; buildChips(); render(true); }));
+  document.querySelectorAll("#stepChips .chip").forEach(b =>
+    b.addEventListener("click", () => { stepIdx = +b.dataset.step; buildChips(); render(true); }));
+}
+
+async function selectInstrument(key) {
+  if (!BY_KEY[key]) return;
+  if (key !== sel.key) saveTicks(sel.key);
+  sel = BY_KEY[key];
+  stepIdx = Math.min(stepIdx, sel.steps.length - 1);
+  lastBid = null; lastAsk = null; lastPriceDir = 0;
+  const token = ++selectToken;
+  $("instName").textContent = (sel.n ? sel.n + " · " : "") + sel.s;
+  $("instSub").textContent = sel.group + " · ফুটপ্রিন্ট (Sell × Buy)";
+  $("livePrice").textContent = "—"; $("livePrice").className = "";
+  $("bidV").textContent = $("askV").textContent = $("spreadV").textContent = "—";
+  buildSidebar(); buildChips();
+  await loadTicks(key);
+  if (token !== selectToken) return;
+  const arr = ticksByKey[key] || [];
+  if (arr.length) lastBid = arr[arr.length - 1][1];
+  render(true);
+  pollNow();
+}
+
+/* ================= live polling (selected instrument, ~1/sec) ================= */
+let pollTimer = null;
+function pollNow() { clearTimeout(pollTimer); poll(); }
+async function poll() {
+  if (paused) { pollTimer = setTimeout(poll, 1000); return; }
+  const inst = sel, token = selectToken;
+  let delay = 1000;
+  try {
+    const q = await fetchQuote(inst);
+    if (!q) throw new Error("no quote");
+    failStreak = 0;
+    if (token === selectToken && inst.key === sel.key) onQuote(q.bid, q.ask);
+  } catch {
+    failStreak++;
+    delay = Math.min(1000 * Math.pow(2, failStreak), 30000);
+  }
+  updateStale();
+  pollTimer = setTimeout(poll, delay);
+}
+function onQuote(bid, ask) {
+  lastOkAt = Date.now();
+  const prev = lastBid;
+  if (prev != null && bid !== prev) lastPriceDir = Math.sign(bid - prev);
+  lastAsk = ask;
+  updateSidePx(sel.key, bid);
+  if (prev == null || bid !== prev) {
+    const dir = prev == null ? 0 : Math.sign(bid - prev);
+    const arr = ticksByKey[sel.key] || (ticksByKey[sel.key] = []);
+    arr.push([Date.now(), bid, dir]);
+    if (arr.length > MAX_TICKS + 2000) ticksByKey[sel.key] = prune(arr);
+    scheduleSave(sel.key);
+    lastBid = bid;
+    render(false);
+  } else {
+    lastBid = bid;
+  }
+  // header
+  const lp = $("livePrice");
+  lp.textContent = fmt(bid, sel.dec);
+  lp.className = lastPriceDir > 0 ? "up" : lastPriceDir < 0 ? "down" : "";
+  $("bidV").textContent = fmt(bid, sel.dec);
+  $("askV").textContent = fmt(ask, sel.dec);
+  $("spreadV").textContent = sel.pip
+    ? ((ask - bid) / sel.pip).toFixed(1) + " pip"
+    : "$" + (ask - bid).toFixed(sel.dec);
+  $("lastUpd").textContent = new Date().toLocaleTimeString("en-GB", { hour12: false });
+  $("tickCount").textContent = (ticksByKey[sel.key] || []).length.toLocaleString("en-US");
+  updateStale();
+}
+function updateStale() {
+  const stale = !paused && lastOkAt > 0 && Date.now() - lastOkAt > 12000;
+  $("stale").style.display = stale ? "inline" : "none";
+  $("fresh").style.display = stale ? "none" : "inline";
+}
+
+/* ================= footprint building + rendering ================= */
+function buildCandles() {
+  const arr = ticksByKey[sel.key] || [];
+  const step = sel.steps[stepIdx];
+  const tfMs = tfSec * 1000;
+  const map = new Map();
+  for (const [ts, price, dir] of arr) {
+    const bucket = Math.floor(ts / tfMs) * tfMs;
+    let c = map.get(bucket);
+    if (!c) {
+      c = { t: bucket, o: price, h: price, l: price, c: price, rows: new Map(), delta: 0 };
+      map.set(bucket, c);
+    }
+    if (price > c.h) c.h = price;
+    if (price < c.l) c.l = price;
+    c.c = price;
+    if (dir !== 0) {
+      const rk = Math.floor(price / step + 1e-9);
+      let row = c.rows.get(rk);
+      if (!row) { row = { sell: 0, buy: 0 }; c.rows.set(rk, row); }
+      if (dir > 0) { row.buy++; c.delta++; } else { row.sell++; c.delta--; }
+    }
+  }
+  const candles = [...map.values()].sort((a, b) => a.t - b.t);
+  // Adjacent in-progress candle with no tick yet (header only, no invented prices).
+  const nowBucket = Math.floor(Date.now() / tfMs) * tfMs;
+  if (candles.length && candles[candles.length - 1].t === nowBucket - tfMs) {
+    candles.push({ t: nowBucket, o: null, h: null, l: null, c: null, rows: new Map(), delta: 0, empty: true });
+  }
+  for (const c of candles) {
+    let best = -1; c.poc = null;
+    for (const [rk, row] of c.rows) {
+      const tot = row.sell + row.buy;
+      if (tot > best) { best = tot; c.poc = rk; }
+    }
+  }
+  return candles.slice(-30);
+}
+
+function render(forceScroll) {
+  const wrap = $("chartWrap"), chart = $("chart");
+  const nearRight = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 160;
+  const prevScroll = wrap.scrollLeft;
+  const candles = buildCandles();
+  $("tickCount").textContent = (ticksByKey[sel.key] || []).length.toLocaleString("en-US");
+
+  if (!candles.length) {
+    chart.innerHTML = `<div id="emptyMsg">এখনো কোনো টিক জমেনি।<br>
+      অ্যাপ খোলা রাখলেই ${sel.s}-এর লাইভ টিক জমতে শুরু করবে, ফুটপ্রিন্ট ক্যান্ডেল তৈরি হবে।<br>
+      <span style="font-size:15px">বাজার বন্ধ থাকলে দাম বদলাবে না, টিকও জমবে না।</span></div>`;
+    return;
+  }
+
+  const step = sel.steps[stepIdx];
+  let minRk = Infinity, maxRk = -Infinity;
+  for (const c of candles) for (const rk of c.rows.keys()) {
+    if (rk < minRk) minRk = rk;
+    if (rk > maxRk) maxRk = rk;
+  }
+  if (minRk === Infinity) { // only empty candle
+    minRk = 0; maxRk = 0;
+  }
+  const MAX_ROWS = 140;
+  let truncated = false;
+  if (maxRk - minRk + 1 > MAX_ROWS) {
+    truncated = true;
+    const center = lastBid != null ? Math.floor(lastBid / step) : Math.floor((minRk + maxRk) / 2);
+    minRk = Math.max(minRk, center - Math.floor(MAX_ROWS / 2));
+    maxRk = minRk + MAX_ROWS - 1;
+  }
+  $("rowWarn").style.display = truncated ? "block" : "none";
+  if (truncated) $("rowWarn").textContent =
+    "⚠ দামের রেঞ্জ অনেক বড় — মাঝখানের অংশ দেখাচ্ছি। পুরোটা দেখতে বড় দামের ধাপ বেছে নাও।";
+
+  const nowBucket = Math.floor(Date.now() / (tfSec * 1000)) * tfSec * 1000;
+  const rd = rowDec();
+  let html = "";
+
+  // price axis
+  html += `<div class="col axisCol"><div class="chead">দাম ↓</div>`;
+  const pocRows = new Set(candles.map(c => c.poc));
+  for (let rk = maxRk; rk >= minRk; rk--) {
+    html += `<div class="cell axisCell ${pocRows.has(rk) ? "pocAxis" : ""}">${fmt(rk * step, rd)}</div>`;
+  }
+  html += `<div class="deltaRow" style="color:#9fb3c8;font-size:14px">Delta</div></div>`;
+
+  for (const c of candles) {
+    const d = new Date(c.t);
+    const live = c.t === nowBucket;
+    const timeStr = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+    const dateStr = tfSec >= 3600
+      ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : "";
+    html += `<div class="col"><div class="chead ${live ? "live" : ""}">
+      <div class="ctime">${timeStr}${live ? " চলমান" : ""}</div>
+      ${dateStr ? `<div class="cdate">${dateStr}</div>` : ""}
+      <div class="ohlc">O <b>${fmt(c.o, sel.dec)}</b> H <b>${fmt(c.h, sel.dec)}</b><br>
+      L <b>${fmt(c.l, sel.dec)}</b> C <b>${fmt(c.c, sel.dec)}</b></div></div>`;
+    for (let rk = maxRk; rk >= minRk; rk--) {
+      const row = c.rows.get(rk);
+      if (!row) { html += `<div class="cell"></div>`; continue; }
+      const tot = row.sell + row.buy;
+      const imbBuy = row.buy >= 3 && row.buy >= 3 * row.sell;
+      const imbSell = row.sell >= 3 && row.sell >= 3 * row.buy;
+      let bg = "";
+      if (!imbBuy && !imbSell && tot > 0) {
+        const ratio = Math.abs(row.buy - row.sell) / tot;
+        const alpha = (0.12 + ratio * 0.5).toFixed(2);
+        bg = row.buy > row.sell ? `background:rgba(46,204,113,${alpha})`
+           : row.sell > row.buy ? `background:rgba(255,82,82,${alpha})` : "";
+      }
+      html += `<div class="cell ${c.poc === rk ? "poc" : ""} ${imbBuy ? "imbBuy" : ""} ${imbSell ? "imbSell" : ""}"
+                    style="${bg}">${row.sell} × ${row.buy}</div>`;
+    }
+    html += `<div class="deltaRow ${c.delta > 0 ? "pos" : c.delta < 0 ? "neg" : ""}">Δ ${c.delta > 0 ? "+" : ""}${c.delta}</div></div>`;
+  }
+  chart.innerHTML = html;
+  if (forceScroll || nearRight) wrap.scrollLeft = wrap.scrollWidth;
+  else wrap.scrollLeft = prevScroll;
+}
+
+/* ================= clock + market status ================= */
+function tickClock() {
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString("en-GB", { hour12: false });
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const tzLabel = tz === "Asia/Riyadh" ? "রিয়াদ সময়" : tz === "Asia/Dhaka" ? "বাংলাদেশ সময়" : tz;
+  $("dateline").textContent = now.toLocaleDateString("bn-BD",
+    { weekday: "long", day: "numeric", month: "long" }) + " · " + tzLabel;
+  // Forex week approx: opens Sun ~22:00 UTC, closes Fri ~22:00 UTC.
+  const d = now.getUTCDay(), h = now.getUTCHours();
+  let open = true;
+  if (d === 6) open = false;
+  else if (d === 0 && h < 22) open = false;
+  else if (d === 5 && h >= 22) open = false;
+  const badge = $("mktBadge");
+  badge.textContent = open ? "বাজার খোলা" : "বাজার বন্ধ";
+  badge.className = "badge " + (open ? "open" : "closed");
+  updateStale();
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ================= buttons ================= */
+$("pauseBtn").addEventListener("click", () => {
+  paused = !paused;
+  $("pauseBtn").textContent = paused ? "▶ আবার চালু" : "⏸ বিরতি";
+  $("pauseState").textContent = paused ? "⏸ বিরতিতে আছে — টিক জমছে না" : "";
+  if (!paused) pollNow();
+});
+$("clearBtn").addEventListener("click", async () => {
+  if (!confirm(sel.s + "-এর সব জমা টিক মুছে ফেলবে? এটা ফেরত আনা যাবে না।")) return;
+  ticksByKey[sel.key] = [];
+  lastBid = null;
+  await saveTicks(sel.key);
+  render(true);
+});
+$("fsBtn").addEventListener("click", async () => {
+  if (hasNative) { try { await native("fullscreen", {}); } catch {} }
+  else if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+$("helpBtn").addEventListener("click", async () => {
+  $("helpModal").style.display = "flex";
+  if (hasNative) {
+    try { $("autostartChk").checked = !!(await native("getAutostart", {})); } catch {}
+  }
+});
+$("helpClose").addEventListener("click", () => $("helpModal").style.display = "none");
+$("helpModal").addEventListener("click", e => {
+  if (e.target === $("helpModal")) $("helpModal").style.display = "none";
+});
+$("autostartChk").addEventListener("change", async e => {
+  if (!hasNative) { e.target.checked = false; return; }
+  try { await native("setAutostart", { enabled: e.target.checked }); }
+  catch { e.target.checked = !e.target.checked; }
+});
+window.addEventListener("beforeunload", () => { saveTicks(sel.key); });
+window.addEventListener("resize", () => render(false));
+
+/* ================= start ================= */
+buildSidebar();
+buildChips();
+selectInstrument("XAUUSD");
+sidebarCycle();
+</script>
+</body>
+</html>

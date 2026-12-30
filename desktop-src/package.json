@@ -1,0 +1,19 @@
+{
+  "name": "mahade-desktop-software",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "prepare": "python3 prepare.py",
+    "build": "node build.js all"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "electron": "45.8.3"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron-builder": "26.18.0"
+  }
+}
