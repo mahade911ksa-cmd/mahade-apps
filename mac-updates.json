@@ -1,0 +1,22 @@
+{
+  "apps": {
+    "bishwo-monitor": {
+      "name": "বিশ্ব মনিটর",
+      "version": "1.1.0",
+      "url": "https://github.com/mahade911ksa-cmd/mahade-apps/tree/main/mac",
+      "notes": "Mac সংস্করণ (Intel + Apple Silicon আলাদা ফাইল)। / Mac version (separate Intel and Apple Silicon files)."
+    },
+    "pakhi-footprint": {
+      "name": "পাখি ফুটপ্রিন্ট",
+      "version": "1.1.0",
+      "url": "https://github.com/mahade911ksa-cmd/mahade-apps/tree/main/mac",
+      "notes": "Mac সংস্করণ (Intel + Apple Silicon আলাদা ফাইল)। / Mac version (separate Intel and Apple Silicon files)."
+    },
+    "xauusd-journal": {
+      "name": "XAUUSD ট্রেড জার্নাল",
+      "version": "1.1.0",
+      "url": "https://github.com/mahade911ksa-cmd/mahade-apps/tree/main/mac",
+      "notes": "Mac সংস্করণ (Intel + Apple Silicon আলাদা ফাইল)। / Mac version (separate Intel and Apple Silicon files)."
+    }
+  }
+}
