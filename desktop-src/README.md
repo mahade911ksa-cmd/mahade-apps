@@ -46,3 +46,5 @@ https://github.com/mahade911ksa-cmd/mahade-apps/releases
 
 লোকাল বিল্ড: `npm install && node build.js all`
 (Linux থেকে Mac বিল্ড packager দিয়ে হয়; CI-তে Mac runner-এ electron-builder।)
+
+> নোট (২০২৬-১২-৩১): GitHub Actions workflow চালু হয়েছে — এখন থেকে desktop-src-তে push হলেই সব প্ল্যাটফর্মে বিল্ড হয়ে Release তৈরি হবে।
