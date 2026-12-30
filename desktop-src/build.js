@@ -39,7 +39,7 @@ async function buildWinLocal(dir, name) {
   const out = path.resolve('dist', 'win-local', dir);
   const [appPath] = await packager({
     dir: 'apps/' + dir, name, platform: 'win32', arch: 'x64',
-    icon: 'apps/' + dir + '/icon.ico',
+    icon: 'apps/' + dir + '/icon',
     appVersion: VERSION, buildVersion: VERSION,
     out, overwrite: true, prune: true,
     ignore: [/icon\.(ico|icns)$/],
@@ -60,7 +60,7 @@ async function buildMacLocal(dir, name, id) {
     const out = path.resolve('dist', 'mac-local', dir + '-' + arch);
     const [appPath] = await packager({
       dir: 'apps/' + dir, name, platform: 'darwin', arch,
-      icon: 'apps/' + dir + '/icon.icns', appBundleId: id,
+      icon: 'apps/' + dir + '/icon', appBundleId: id,
       appVersion: VERSION, buildVersion: VERSION,
       out, overwrite: true, prune: true,
       appCategoryType: 'public.app-category.finance',
