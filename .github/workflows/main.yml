@@ -1,0 +1,78 @@
+# Mahade-র ডেস্কটপ সফটওয়্যার (বিশ্ব মনিটর / পাখি ফুটপ্রিন্ট / XAUUSD ট্রেড জার্নাল)
+# desktop-src/ বদলালেই Windows + Mac (Intel/Apple Silicon) + Linux বিল্ড হয়ে
+# GitHub Release-এ উঠবে; অ্যাপগুলো ওখান থেকেই আপডেট চেক করে।
+name: Desktop software release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop-src/**'
+      - '.github/workflows/desktop-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+          - os: macos-latest
+            platform: mac
+          - os: ubuntu-latest
+            platform: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install build tools
+        working-directory: desktop-src
+        run: npm install --no-audit --no-fund
+      - name: Build ${{ matrix.platform }}
+        working-directory: desktop-src
+        run: node build.js ${{ matrix.platform }}
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          find desktop-src/dist -type f \( -name '*.exe' -o -name '*.zip' \
+            -o -name '*.AppImage' -o -name '*.deb' \) -exec cp {} out/ \;
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('desktop-src/version.json'))['version'])")
+          NOTES=$(python3 -c "import json;print(json.load(open('desktop-src/version.json')).get('notes',''))")
+          TAG="desktop-v$VERSION"
+          ls -lh artifacts
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/* --clobber
+          else
+            gh release create "$TAG" artifacts/* \
+              --title "ডেস্কটপ সফটওয়্যার v$VERSION / Desktop software v$VERSION" \
+              --notes "$NOTES"
+          fi
+          gh release view "$TAG"
