@@ -107,8 +107,8 @@
     },
     "com.mahade.expensetracker": {
       "name": "হিসাব খাতা",
-      "versionCode": 6,
-      "versionName": "2.3",
+      "versionCode": 7,
+      "versionName": "2.4",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/expense-tracker.apk.b64"
     },
     "com.mahade.shoppinglist": {
