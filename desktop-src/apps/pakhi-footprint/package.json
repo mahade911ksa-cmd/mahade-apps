@@ -1,6 +1,6 @@
 {
   "name": "pakhi-footprint",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "পাখি ফুটপ্রিন্ট",
   "main": "main.js",
   "author": "Mahade Hassan <mahade911@yandex.com>",
@@ -8,7 +8,7 @@
   "homepage": "https://github.com/mahade911ksa-cmd/mahade-apps",
   "build": {
     "appId": "com.mahade.pakhifootprint",
-    "electronVersion": "45.8.3",
+    "electronVersion": "37.10.3",
     "productName": "Pakhi Footprint",
     "files": [
       "main.js",

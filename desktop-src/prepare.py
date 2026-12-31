@@ -135,7 +135,7 @@ for app in APPS:
         "homepage": "https://github.com/mahade911ksa-cmd/mahade-apps",
         "build": {
             "appId": "com.mahade." + app["appId"].replace("-", ""),
-            "electronVersion": "45.8.3",
+            "electronVersion": "37.10.3",
             "productName": app["bundleName"],
             "files": ["main.js", "preload.js", "updater.js", "app.html",
                       "about.html", "config.json", "icon.png", "package.json"],
