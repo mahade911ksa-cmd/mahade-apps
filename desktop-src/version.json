@@ -1,4 +1,1 @@
-{
-  "notes": "Windows + Mac (Intel/Apple Silicon) + Linux এক কোডবেসে; GitHub থেকে আপডেট চেক ও ডাউনলোড। / One codebase for Windows, Mac and Linux with GitHub updates.",
-  "version": "1.2.4"
-}
+{"notes":"নতুন: মাহাদে অফিস (PDF, ডকুমেন্ট .docx, নোটস, স্প্রেডশীট .xlsx, স্ক্যানার, কনভার্টার) — Windows + Mac (Intel/Apple Silicon) + Linux। / New: Mahade Office (PDF, documents .docx, notes, spreadsheet .xlsx, scanner, converter) for Windows, Mac and Linux.","version":"1.2.5"}

@@ -3,7 +3,7 @@
 //   JS -> native : window.chrome.webview.postMessage({id, cmd, payload})
 //   native -> JS : window.__nativeReply({id, ok, result})
 // লাইভ দাম আসল ফিড থেকেই আসে (Swissquote/Coinbase/Yahoo), ভুয়া দাম নয়।
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, powerSaveBlocker, session } = require('electron');
 const crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
 const { RELEASES_API, RELEASE_PAGE, pickUpdate } = require('./updater');
@@ -219,6 +219,13 @@ async function handleCommand(cmd, payload) {
         const r = await mail.handleMailCommand(win, cmd, payload);
         if (r !== undefined) return r;
       }
+      // মাহাদে অফিসের কমান্ড (office.js শুধু ওই অ্যাপেই থাকে)
+      if (cmd.startsWith('office')) {
+        const office = require('./office');
+        office.init(dataDir);
+        const r = await office.handleOfficeCommand(win, cmd, payload);
+        if (r !== undefined) return r;
+      }
       return null;
     }
   }
@@ -415,6 +422,10 @@ ipcMain.on('native', async (event, msg) => {
 });
 
 app.whenReady().then(() => {
+  // মাহাদে অফিসের স্ক্যানারে ক্যামেরা লাগে; বাকি অ্যাপে media চাওয়া হয় না।
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => {
+    cb(permission === 'media');
+  });
   const template = [
     {
       label: CFG.displayName,

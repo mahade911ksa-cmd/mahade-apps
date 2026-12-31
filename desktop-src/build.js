@@ -12,6 +12,7 @@ const APPS = [
   ['xauusd-journal', 'XAUUSD Trade Journal', 'com.mahade.xauusdjourn'],
   ['forex-watchlist', 'Forex Watchlist', 'com.mahade.forexwatchlist'],
   ['mahade-mail', 'Mahade Mail', 'com.mahade.mahademail'],
+  ['mahade-office', 'Mahade Office', 'com.mahade.mahadeoffice'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';
@@ -74,7 +75,11 @@ async function buildMacLocal(dir, name, id) {
       appVersion: VERSION, buildVersion: VERSION,
       out, overwrite: true, prune: true,
       appCategoryType: 'public.app-category.finance',
-      extendInfo: { NSHighResolutionCapable: true },
+      extendInfo: {
+        NSHighResolutionCapable: true,
+        NSCameraUsageDescription:
+          'Document scanner camera / ডকুমেন্ট স্ক্যানারের ক্যামেরা',
+      },
       ignore: [/icon\.(ico|icns)$/],
     });
     const zipDir = path.resolve('dist', 'mac');

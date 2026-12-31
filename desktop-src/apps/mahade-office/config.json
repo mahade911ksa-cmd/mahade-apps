@@ -1,0 +1,11 @@
+{
+  "appId": "mahade-office",
+  "displayName": "মাহাদে অফিস",
+  "dataDirName": "MahadeOffice",
+  "width": 1400,
+  "height": 920,
+  "minWidth": 900,
+  "minHeight": 600,
+  "userAgent": "MahadeOffice/1.0",
+  "version": "1.2.5"
+}

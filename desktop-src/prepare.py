@@ -44,6 +44,17 @@ APPS = [
          extraFiles=["mail.js"],
          dependencies={"imapflow": "^1.0.164", "nodemailer": "^6.9.16",
                        "mailparser": "^3.7.2"}),
+    dict(appId="mahade-office", dirName="mahade-office",
+         bundleName="Mahade Office", displayName="মাহাদে অফিস",
+         dataDirName="MahadeOffice", src="mahade-office-pc",
+         width=1400, height=920, minWidth=900, minHeight=600,
+         userAgent="MahadeOffice/1.0", icon="office",
+         category="public.app-category.productivity",
+         linuxCategory="Office",
+         extraFiles=["office.js"],
+         extraBuildFiles=["node_modules/pdfjs-dist/build/pdf.min.js",
+                          "node_modules/pdfjs-dist/build/pdf.worker.min.js"],
+         dependencies={"pdfjs-dist": "3.11.174"}),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -90,6 +101,17 @@ def draw_icon(kind, size=1024):
                width=int(26*s))
         d.line([(824*s, 700*s), (594*s, 500*s)], fill=(140, 160, 180, 255),
                width=int(26*s))
+    elif kind == "office":  # document page with folded corner + lines
+        d.rounded_rectangle([260*s, 170*s, 764*s, 854*s], radius=28*s,
+                            fill=(232, 238, 245, 255))
+        d.polygon([(620*s, 170*s), (764*s, 314*s), (620*s, 314*s)],
+                  fill=(140, 170, 205, 255))
+        for i, w in enumerate((380, 380, 300, 380, 240)):
+            y = (400 + i * 92) * s
+            d.rounded_rectangle([340*s, y, (340 + w)*s, y + 44*s],
+                                radius=20*s,
+                                fill=((32, 199, 154) if i == 0
+                                      else (70, 95, 125)) + (255,))
     else:  # journal lines + check
         for i in range(4):
             y = (300 + i * 140) * s
@@ -173,7 +195,8 @@ for app in APPS:
             "productName": app["bundleName"],
             "files": ["main.js", "preload.js", "updater.js", "app.html",
                       "about.html", "config.json", "icon.png", "package.json"]
-                     + app.get("extraFiles", []),
+                     + app.get("extraFiles", [])
+                     + app.get("extraBuildFiles", []),
             "win": {"target": [{"target": "nsis", "arch": ["x64"]}],
                     "icon": "icon.ico",
                     "artifactName": app["appId"] + "-${version}-windows-x64-setup.exe"},
@@ -182,6 +205,10 @@ for app in APPS:
             "mac": {"target": [{"target": "zip", "arch": ["x64", "arm64"]}],
                     "icon": "icon.icns", "category": app.get("category", "public.app-category.finance"),
                     "identity": None,
+                    "extendInfo": {
+                        "NSCameraUsageDescription":
+                            "Document scanner camera / ডকুমেন্ট স্ক্যানারের ক্যামেরা",
+                    },
                     "artifactName": app["appId"] + "-${version}-mac-${arch}.zip"},
             # শুধু AppImage: deb-ও বানালে Release আপলোড অনেক বড় হয়ে যায়
             "linux": {"target": [{"target": "AppImage", "arch": ["x64"]}],
