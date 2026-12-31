@@ -11,6 +11,7 @@ const APPS = [
   ['pakhi-footprint', 'Pakhi Footprint', 'com.mahade.pakhifootprint'],
   ['xauusd-journal', 'XAUUSD Trade Journal', 'com.mahade.xauusdjourn'],
   ['forex-watchlist', 'Forex Watchlist', 'com.mahade.forexwatchlist'],
+  ['mahade-mail', 'Mahade Mail', 'com.mahade.mahademail'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';
@@ -95,10 +96,24 @@ function ensureIcons(dir) {
   }
 }
 
+function ensureAppDeps(dir) {
+  const pkg = JSON.parse(fs.readFileSync(path.join('apps', dir, 'package.json'), 'utf8'));
+  const deps = Object.keys(pkg.dependencies || {});
+  if (!deps.length) return;
+  const missing = deps.filter(d => !fs.existsSync(path.join('apps', dir, 'node_modules', d)));
+  if (!missing.length) return;
+  console.log('installing app dependencies for', dir, missing.join(', '));
+  const { execFileSync } = require('child_process');
+  execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm',
+    ['install', '--omit=dev', '--no-audit', '--no-fund'],
+    { cwd: path.resolve('apps', dir), stdio: 'inherit' });
+}
+
 (async () => {
   for (const [dir, name, id] of APPS) {
     if (wantApp && wantApp !== dir) continue;
     ensureIcons(dir);
+    ensureAppDeps(dir);
     if (wantPlatform === 'all' || wantPlatform === 'win') {
       // NSIS ইনস্টলার Linux থেকে হয় না (wine লাগে); CI-র Windows runner বানায়।
       // লোকালে portable zip হয়।

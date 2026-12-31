@@ -34,6 +34,16 @@ APPS = [
          dataDirName="ForexWatchlist", src="forex-watchlist-pc",
          width=1100, height=950, minWidth=760, minHeight=640,
          userAgent="ForexWatchlist/1.0", icon="watchlist"),
+    dict(appId="mahade-mail", dirName="mahade-mail",
+         bundleName="Mahade Mail", displayName="মাহাদে মেইল",
+         dataDirName="MahadeMail", src="mahade-mail-pc",
+         width=1400, height=900, minWidth=900, minHeight=600,
+         userAgent="MahadeMail/1.0", icon="mail",
+         category="public.app-category.productivity",
+         linuxCategory="Network",
+         extraFiles=["mail.js"],
+         dependencies={"imapflow": "^1.0.164", "nodemailer": "^6.9.16",
+                       "mailparser": "^3.7.2"}),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -71,6 +81,15 @@ def draw_icon(kind, size=1024):
                                 radius=16 * s,
                                 fill=((14, 122, 61) if i % 2 == 0
                                       else (198, 40, 40)) + (255,))
+    elif kind == "mail":  # envelope
+        d.rounded_rectangle([180*s, 300*s, 844*s, 724*s], radius=36*s,
+                            fill=(232, 238, 245, 255))
+        d.polygon([(180*s, 320*s), (512*s, 580*s), (844*s, 320*s)],
+                  fill=(32, 199, 154, 255))
+        d.line([(200*s, 700*s), (430*s, 500*s)], fill=(140, 160, 180, 255),
+               width=int(26*s))
+        d.line([(824*s, 700*s), (594*s, 500*s)], fill=(140, 160, 180, 255),
+               width=int(26*s))
     else:  # journal lines + check
         for i in range(4):
             y = (300 + i * 140) * s
@@ -124,7 +143,7 @@ for app in APPS:
     dest = os.path.join(ROOT, "apps", app["dirName"])
     shutil.rmtree(dest, ignore_errors=True)
     os.makedirs(dest)
-    for f in ("main.js", "preload.js", "updater.js"):
+    for f in ("main.js", "preload.js", "updater.js") + tuple(app.get("extraFiles", ())):
         shutil.copy(os.path.join(ROOT, "shell", f), os.path.join(dest, f))
     html = open(os.path.join(WS, app["src"], "app.html"), encoding="utf-8").read()
     html = html.replace("Windows চালু হলে", "কম্পিউটার চালু হলে")
@@ -147,24 +166,26 @@ for app in APPS:
         "main": "main.js", "author": "Mahade Hassan <mahade911@yandex.com>",
         "license": "UNLICENSED",
         "homepage": "https://github.com/mahade911ksa-cmd/mahade-apps",
+        "dependencies": app.get("dependencies", {}),
         "build": {
             "appId": "com.mahade." + app["appId"].replace("-", ""),
             "electronVersion": "37.10.3",
             "productName": app["bundleName"],
             "files": ["main.js", "preload.js", "updater.js", "app.html",
-                      "about.html", "config.json", "icon.png", "package.json"],
+                      "about.html", "config.json", "icon.png", "package.json"]
+                     + app.get("extraFiles", []),
             "win": {"target": [{"target": "nsis", "arch": ["x64"]}],
                     "icon": "icon.ico",
                     "artifactName": app["appId"] + "-${version}-windows-x64-setup.exe"},
             "nsis": {"oneClick": False, "allowToChangeInstallationDirectory": True,
                      "createDesktopShortcut": True, "createStartMenuShortcut": True},
             "mac": {"target": [{"target": "zip", "arch": ["x64", "arm64"]}],
-                    "icon": "icon.icns", "category": "public.app-category.finance",
+                    "icon": "icon.icns", "category": app.get("category", "public.app-category.finance"),
                     "identity": None,
                     "artifactName": app["appId"] + "-${version}-mac-${arch}.zip"},
             # শুধু AppImage: deb-ও বানালে Release আপলোড অনেক বড় হয়ে যায়
             "linux": {"target": [{"target": "AppImage", "arch": ["x64"]}],
-                      "icon": "icon.png", "category": "Finance",
+                      "icon": "icon.png", "category": app.get("linuxCategory", "Finance"),
                       "artifactName": app["appId"] + "-${version}-linux-x64.${ext}",
                       "executableName": app["appId"]},
         },

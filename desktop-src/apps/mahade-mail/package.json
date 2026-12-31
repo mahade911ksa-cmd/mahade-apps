@@ -1,0 +1,77 @@
+{
+  "name": "mahade-mail",
+  "version": "1.2.4",
+  "description": "\u09ae\u09be\u09b9\u09be\u09a6\u09c7 \u09ae\u09c7\u0987\u09b2",
+  "main": "main.js",
+  "author": "Mahade Hassan <mahade911@yandex.com>",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/mahade911ksa-cmd/mahade-apps",
+  "dependencies": {
+    "imapflow": "^1.0.164",
+    "nodemailer": "^6.9.16",
+    "mailparser": "^3.7.2"
+  },
+  "build": {
+    "appId": "com.mahade.mahademail",
+    "electronVersion": "37.10.3",
+    "productName": "Mahade Mail",
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "app.html",
+      "about.html",
+      "config.json",
+      "icon.png",
+      "package.json",
+      "mail.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "mahade-mail-${version}-windows-x64-setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "artifactName": "mahade-mail-${version}-mac-${arch}.zip"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "Network",
+      "artifactName": "mahade-mail-${version}-linux-x64.${ext}",
+      "executableName": "mahade-mail"
+    }
+  }
+}

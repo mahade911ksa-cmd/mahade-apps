@@ -1,0 +1,11 @@
+{
+  "appId": "mahade-mail",
+  "displayName": "মাহাদে মেইল",
+  "dataDirName": "MahadeMail",
+  "width": 1400,
+  "height": 900,
+  "minWidth": 900,
+  "minHeight": 600,
+  "userAgent": "MahadeMail/1.0",
+  "version": "1.2.4"
+}

@@ -205,13 +205,22 @@ async function handleCommand(cmd, payload) {
     case 'fetchNews': return fetchNews(!!payload.force);
     case 'watchlistSnapshot': return watchlistSnapshot(payload.symbols);
     case 'checkForUpdates': checkForUpdates(true); return true;
+    case 'showAbout': showAbout(); return true;
     case 'fullscreen':
       if (win) win.setFullScreen(!win.isFullScreen());
       return true;
     case 'getAutostart': return getAutostart();
     case 'setAutostart': return setAutostart(!!payload.enabled);
-    default:
+    default: {
+      // মাহাদে মেইলের কমান্ড (mail.js শুধু ওই অ্যাপেই থাকে)
+      if (cmd.startsWith('mail')) {
+        const mail = require('./mail');
+        mail.init(dataDir);
+        const r = await mail.handleMailCommand(win, cmd, payload);
+        if (r !== undefined) return r;
+      }
       return null;
+    }
   }
 }
 
