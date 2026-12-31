@@ -51,3 +51,5 @@ install ধাপেই build ভেঙে যায়।)
 (Linux থেকে Mac বিল্ড packager দিয়ে হয়; CI-তে Mac runner-এ electron-builder।)
 
 > নোট (২০২৬-১২-৩১): GitHub Actions workflow চালু হয়েছে — এখন থেকে desktop-src-তে push হলেই সব প্ল্যাটফর্মে বিল্ড হয়ে Release তৈরি হবে।
+
+> নোট: Mac runner পেতে দেরি হলে workflow আবার চালু হয় — Windows/Linux build ঠিক আছে।
