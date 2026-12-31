@@ -104,9 +104,11 @@ function ensureAppDeps(dir) {
   if (!missing.length) return;
   console.log('installing app dependencies for', dir, missing.join(', '));
   const { execFileSync } = require('child_process');
+  // Windows-এ npm.cmd সরাসরি execFile দিয়ে চলে না, shell লাগে
   execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm',
     ['install', '--omit=dev', '--no-audit', '--no-fund'],
-    { cwd: path.resolve('apps', dir), stdio: 'inherit' });
+    { cwd: path.resolve('apps', dir), stdio: 'inherit',
+      shell: process.platform === 'win32' });
 }
 
 (async () => {
