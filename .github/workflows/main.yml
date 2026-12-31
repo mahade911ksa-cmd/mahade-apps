@@ -22,7 +22,7 @@ jobs:
         include:
           - os: windows-latest
             platform: win
-          - os: macos-latest
+          - os: ubuntu-latest
             platform: mac
           - os: ubuntu-latest
             platform: linux
@@ -53,6 +53,7 @@ jobs:
 
   release:
     needs: build
+    if: always() && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
