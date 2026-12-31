@@ -1,139 +1,139 @@
 {
- "apps": {
-  "com.mahade.digitalclock": {
-   "name": "ডিজিটাল ঘড়ি",
-   "versionCode": 14,
-   "versionName": "2.3",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/digital-clock.apk.b64"
-  },
-  "com.mahade.calculator": {
-   "name": "ক্যালকুলেটর",
-   "versionCode": 5,
-   "versionName": "1.4",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/scientific-calculator.apk.b64"
-  },
-  "com.mahade.gallery": {
-   "name": "গ্যালারি",
-   "versionCode": 5,
-   "versionName": "1.4",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/gallery.apk.b64"
-  },
-  "com.mahade.musicplayer": {
-   "name": "মিউজিক প্লেয়ার",
-   "versionCode": 9,
-   "versionName": "1.8",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/music-player.apk.b64"
-  },
-  "com.mahade.radio": {
-   "name": "অনলাইন রেডিও",
-   "versionCode": 11,
-   "versionName": "2.0",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/radio.apk.b64"
-  },
-  "com.mahade.forexwatchlist": {
-   "name": "ফরেক্স ওয়াচলিস্ট",
-   "versionCode": 8,
-   "versionName": "1.7",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/forex-watchlist.apk.b64"
-  },
-  "com.mahade.privatechat": {
-   "name": "আমাদের কথা",
-   "versionCode": 5,
-   "versionName": "1.4",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64",
-   "parts": [
-    "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part00",
-    "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part01",
-    "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part02",
-    "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part03",
-    "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part04",
-    "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part05",
-    "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part06"
-   ]
-  },
-  "com.mahade.iptvplayer": {
-   "name": "আইপিটিভি প্লেয়ার",
-   "versionCode": 3,
-   "versionName": "1.2",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/iptv-player.apk.b64"
-  },
-  "com.mahade.mediaplayer": {
-   "name": "মিডিয়া প্লেয়ার",
-   "versionCode": 4,
-   "versionName": "1.3",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/media-player.apk.b64"
-  },
-  "com.mahade.electronicsshop": {
-   "name": "ইলেকট্রনিক্সের দোকান",
-   "versionCode": 1,
-   "versionName": "1.0",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/electronics-shop.apk.b64"
-  },
-  "com.mahade.snipergame": {
-   "name": "স্নাইপার শুটার",
-   "versionCode": 4,
-   "versionName": "1.3",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/sniper-game.apk.b64"
-  },
-  "com.mahade.battleground": {
-   "name": "ব্যাটলগ্রাউন্ড",
-   "versionCode": 4,
-   "versionName": "2.2",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/battleground.apk.b64"
-  },
-  "com.mahade.ludogame": {
-   "name": "লুডু খেলা",
-   "versionCode": 4,
-   "versionName": "1.3",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/ludo-game.apk.b64"
-  },
-  "com.mahade.timestampcamera": {
-   "name": "টাইমস্ট্যাম্প ক্যামেরা",
-   "versionCode": 6,
-   "versionName": "2.4",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/timestamp-camera.apk.b64"
-  },
-  "com.mahade.cloudstorage": {
-   "name": "ক্লাউড স্টোরেজ",
-   "versionCode": 12,
-   "versionName": "2.1",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/cloud-storage.apk.b64"
-  },
-  "com.mahade.office": {
-   "name": "অফিস",
-   "versionCode": 24,
-   "versionName": "3.2",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/office.apk.b64"
-  },
-  "com.mahade.expensetracker": {
-   "name": "হিসাব খাতা",
-   "versionCode": 7,
-   "versionName": "2.4",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/expense-tracker.apk.b64"
-  },
-  "com.mahade.shoppinglist": {
-   "name": "বাজারের তালিকা",
-   "versionCode": 1,
-   "versionName": "1.0",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/shopping-list.apk.b64"
-  },
-  "com.mahade.documentvault": {
-   "name": "ডকুমেন্ট ভল্ট",
-   "versionCode": 1,
-   "versionName": "1.0",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/document-vault.apk.b64"
-  },
-  "com.mahade.billreminder": {
-   "name": "বিল রিমাইন্ডার",
-   "versionCode": 1,
-   "versionName": "1.0",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/bill-reminder.apk.b64"
-  },
-  "com.mahade.vipcall": {
-   "name": "ভিআইপি কল",
-   "versionCode": 5,
-   "versionName": "1.4",
-   "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/vip-call.apk.b64"
+  "apps": {
+    "com.mahade.digitalclock": {
+      "name": "ডিজিটাল ঘড়ি",
+      "versionCode": 14,
+      "versionName": "2.3",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/digital-clock.apk.b64"
+    },
+    "com.mahade.calculator": {
+      "name": "ক্যালকুলেটর",
+      "versionCode": 5,
+      "versionName": "1.4",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/scientific-calculator.apk.b64"
+    },
+    "com.mahade.gallery": {
+      "name": "গ্যালারি",
+      "versionCode": 5,
+      "versionName": "1.4",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/gallery.apk.b64"
+    },
+    "com.mahade.musicplayer": {
+      "name": "মিউজিক প্লেয়ার",
+      "versionCode": 9,
+      "versionName": "1.8",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/music-player.apk.b64"
+    },
+    "com.mahade.radio": {
+      "name": "অনলাইন রেডিও",
+      "versionCode": 11,
+      "versionName": "2.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/radio.apk.b64"
+    },
+    "com.mahade.forexwatchlist": {
+      "name": "ফরেক্স ওয়াচলিস্ট",
+      "versionCode": 8,
+      "versionName": "1.7",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/forex-watchlist.apk.b64"
+    },
+    "com.mahade.privatechat": {
+      "name": "আমাদের কথা",
+      "versionCode": 5,
+      "versionName": "1.4",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64",
+      "parts": [
+        "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part00",
+        "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part01",
+        "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part02",
+        "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part03",
+        "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part04",
+        "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part05",
+        "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/private-chat.apk.b64.part06"
+      ]
+    },
+    "com.mahade.iptvplayer": {
+      "name": "আইপিটিভি প্লেয়ার",
+      "versionCode": 3,
+      "versionName": "1.2",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/iptv-player.apk.b64"
+    },
+    "com.mahade.mediaplayer": {
+      "name": "মিডিয়া প্লেয়ার",
+      "versionCode": 4,
+      "versionName": "1.3",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/media-player.apk.b64"
+    },
+    "com.mahade.electronicsshop": {
+      "name": "ইলেকট্রনিক্সের দোকান",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/electronics-shop.apk.b64"
+    },
+    "com.mahade.snipergame": {
+      "name": "স্নাইপার শুটার",
+      "versionCode": 4,
+      "versionName": "1.3",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/sniper-game.apk.b64"
+    },
+    "com.mahade.battleground": {
+      "name": "ব্যাটলগ্রাউন্ড",
+      "versionCode": 4,
+      "versionName": "2.2",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/battleground.apk.b64"
+    },
+    "com.mahade.ludogame": {
+      "name": "লুডু খেলা",
+      "versionCode": 4,
+      "versionName": "1.3",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/ludo-game.apk.b64"
+    },
+    "com.mahade.timestampcamera": {
+      "name": "টাইমস্ট্যাম্প ক্যামেরা",
+      "versionCode": 6,
+      "versionName": "2.4",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/timestamp-camera.apk.b64"
+    },
+    "com.mahade.cloudstorage": {
+      "name": "ক্লাউড স্টোরেজ",
+      "versionCode": 12,
+      "versionName": "2.1",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/cloud-storage.apk.b64"
+    },
+    "com.mahade.office": {
+      "name": "অফিস",
+      "versionCode": 24,
+      "versionName": "3.2",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/office.apk.b64"
+    },
+    "com.mahade.expensetracker": {
+      "name": "হিসাব খাতা",
+      "versionCode": 7,
+      "versionName": "2.4",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/expense-tracker.apk.b64"
+    },
+    "com.mahade.shoppinglist": {
+      "name": "বাজারের তালিকা",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/shopping-list.apk.b64"
+    },
+    "com.mahade.documentvault": {
+      "name": "ডকুমেন্ট ভল্ট",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/document-vault.apk.b64"
+    },
+    "com.mahade.billreminder": {
+      "name": "বিল রিমাইন্ডার",
+      "versionCode": 1,
+      "versionName": "1.0",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/bill-reminder.apk.b64"
+    },
+    "com.mahade.vipcall": {
+      "name": "ভিআইপি কল",
+      "versionCode": 6,
+      "versionName": "1.5",
+      "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/vip-call.apk.b64"
+    }
   }
- }
 }
