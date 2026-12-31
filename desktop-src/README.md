@@ -44,7 +44,10 @@ https://github.com/mahade911ksa-cmd/mahade-apps/releases
 3. `desktop-src/` GitHub repo-তে push করলেই Actions সব প্ল্যাটফর্মে বিল্ড
    করে Release তৈরি/হালনাগাদ করবে। ইনস্টল করা অ্যাপগুলো নিজে আপডেট পাবে।
 
-লোকাল বিল্ড: `npm install && node build.js all`
+লোকাল বিল্ড: `npm install && npm run prepare-apps && node build.js all`
+(prepare স্ক্রিপ্টটা ইচ্ছে করেই `prepare-apps` নামে রাখা, যাতে `npm install`-এর
+সময় নিজে থেকে না চলে — GitHub Actions-এ স্থানীয় ফাইল থাকে না বলে ওটা চললে
+install ধাপেই build ভেঙে যায়।)
 (Linux থেকে Mac বিল্ড packager দিয়ে হয়; CI-তে Mac runner-এ electron-builder।)
 
 > নোট (২০২৬-১২-৩১): GitHub Actions workflow চালু হয়েছে — এখন থেকে desktop-src-তে push হলেই সব প্ল্যাটফর্মে বিল্ড হয়ে Release তৈরি হবে।
