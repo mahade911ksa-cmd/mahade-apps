@@ -148,12 +148,11 @@ for app in APPS:
                     "icon": "icon.icns", "category": "public.app-category.finance",
                     "identity": None,
                     "artifactName": app["appId"] + "-${version}-mac-${arch}.zip"},
-            "linux": {"target": [{"target": "AppImage", "arch": ["x64"]},
-                                 {"target": "deb", "arch": ["x64"]}],
+            # শুধু AppImage: deb-ও বানালে Release আপলোড অনেক বড় হয়ে যায়
+            "linux": {"target": [{"target": "AppImage", "arch": ["x64"]}],
                       "icon": "icon.png", "category": "Finance",
                       "artifactName": app["appId"] + "-${version}-linux-x64.${ext}",
                       "executableName": app["appId"]},
-            "deb": {"maintainer": "Mahade Hassan <mahade911@yandex.com>"},
         },
     }, open(os.path.join(dest, "package.json"), "w"), indent=2)
     open(os.path.join(dest, "about.html"), "w", encoding="utf-8").write(about_html(app))

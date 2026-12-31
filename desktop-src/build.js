@@ -31,6 +31,14 @@ async function buildWithBuilder(dir, platform) {
       win: { signAndEditExecutable: process.platform === 'win32' },
     },
   });
+  // unpacked ফোল্ডার মুছে ফেলো: workflow-র Collect ধাপ find দিয়ে *.exe
+  // খোঁজে, win-unpacked-এর ভেতরের বড় exe-টাও ধরা পড়ে artifact ও
+  // Release আপলোড অযথা বিশাল হয়ে যায় (আপলোড fail হয়েছিল)।
+  const outDir = path.resolve('dist', platform, dir);
+  for (const sub of fs.readdirSync(outDir)) {
+    if (sub.endsWith('-unpacked') || sub.endsWith('.blockmap'))
+      fs.rmSync(path.join(outDir, sub), { recursive: true, force: true });
+  }
   console.log('OK', dir, platform);
 }
 
