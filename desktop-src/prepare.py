@@ -29,6 +29,11 @@ APPS = [
          dataDirName="XauusdTradeJournal", src="xauusd-journal-pc",
          width=1400, height=900, minWidth=900, minHeight=600,
          userAgent="XauusdJournal/1.0", icon="journal"),
+    dict(appId="forex-watchlist", dirName="forex-watchlist",
+         bundleName="Forex Watchlist", displayName="ফরেক্স লাইভ ওয়াচলিস্ট",
+         dataDirName="ForexWatchlist", src="forex-watchlist-pc",
+         width=1100, height=950, minWidth=760, minHeight=640,
+         userAgent="ForexWatchlist/1.0", icon="watchlist"),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -57,6 +62,15 @@ def draw_icon(kind, size=1024):
                 d.rounded_rectangle(
                     [x0, y0, x0 + 150 * s, y0 + 105 * s], radius=18 * s,
                     fill=colors[(row + col) % 3] + (255,))
+    elif kind == "watchlist":  # table rows, green/red change badges
+        for i in range(5):
+            y = (230 + i * 130) * s
+            d.rounded_rectangle([200 * s, y, 560 * s, y + 58 * s],
+                                radius=16 * s, fill=(220, 230, 240, 255))
+            d.rounded_rectangle([620 * s, y, 830 * s, y + 58 * s],
+                                radius=16 * s,
+                                fill=((14, 122, 61) if i % 2 == 0
+                                      else (198, 40, 40)) + (255,))
     else:  # journal lines + check
         for i in range(4):
             y = (300 + i * 140) * s

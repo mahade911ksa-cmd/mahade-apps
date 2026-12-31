@@ -10,6 +10,7 @@ const APPS = [
   ['bishwo-monitor', 'Bishwo Monitor', 'com.mahade.bishwomonitor'],
   ['pakhi-footprint', 'Pakhi Footprint', 'com.mahade.pakhifootprint'],
   ['xauusd-journal', 'XAUUSD Trade Journal', 'com.mahade.xauusdjourn'],
+  ['forex-watchlist', 'Forex Watchlist', 'com.mahade.forexwatchlist'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';

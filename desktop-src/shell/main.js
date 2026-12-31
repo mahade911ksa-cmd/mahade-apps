@@ -140,6 +140,27 @@ async function fetchNews(force) {
   }
 }
 
+// ---------- ফরেক্স ওয়াচলিস্ট ----------
+// ফোনের অ্যাপের মতোই: দৈনিক পরিবর্তন % Yahoo Finance স্ন্যাপশট থেকে।
+async function watchlistSnapshot(symbols) {
+  const list = (Array.isArray(symbols) ? symbols : [])
+    .filter(s => typeof s === 'string' && /^[A-Z]{6}$/.test(s)).slice(0, 30);
+  const changes = {};
+  await Promise.all(list.map(async sym => {
+    const y = sym === 'XAUUSD' ? 'GC=F' : sym === 'XAGUSD' ? 'SI=F' : sym + '=X';
+    const data = await tryJson(
+      'https://query1.finance.yahoo.com/v8/finance/chart/' +
+      encodeURIComponent(y) + '?interval=1d&range=5d',
+      'Mozilla/5.0 (Android)', 15000);
+    try {
+      const meta = data.chart.result[0].meta;
+      if (typeof meta.regularMarketChangePercent === 'number')
+        changes[sym] = meta.regularMarketChangePercent;
+    } catch {}
+  }));
+  return { changes, fetchedAt: nowMs() };
+}
+
 // ---------- bridge dispatch ----------
 async function handleCommand(cmd, payload) {
   payload = payload && typeof payload === 'object' ? payload : {};
@@ -182,6 +203,8 @@ async function handleCommand(cmd, payload) {
       return true;
     }
     case 'fetchNews': return fetchNews(!!payload.force);
+    case 'watchlistSnapshot': return watchlistSnapshot(payload.symbols);
+    case 'checkForUpdates': checkForUpdates(true); return true;
     case 'fullscreen':
       if (win) win.setFullScreen(!win.isFullScreen());
       return true;

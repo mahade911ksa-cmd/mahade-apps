@@ -1,0 +1,11 @@
+{
+  "appId": "forex-watchlist",
+  "displayName": "ফরেক্স লাইভ ওয়াচলিস্ট",
+  "dataDirName": "ForexWatchlist",
+  "width": 1100,
+  "height": 950,
+  "minWidth": 760,
+  "minHeight": 640,
+  "userAgent": "ForexWatchlist/1.0",
+  "version": "1.2.3"
+}
