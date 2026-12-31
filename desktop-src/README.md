@@ -52,4 +52,5 @@ install ধাপেই build ভেঙে যায়।)
 
 > নোট (২০২৬-১২-৩১): GitHub Actions workflow চালু হয়েছে — এখন থেকে desktop-src-তে push হলেই সব প্ল্যাটফর্মে বিল্ড হয়ে Release তৈরি হবে।
 
-> নোট: Mac runner পেতে দেরি হলে workflow আবার চালু হয় — Windows/Linux build ঠিক আছে।
+> নোট (২০২৬-১২-৩১): Mac build এখন Linux runner-এই হয় (packager দিয়ে),
+> GitHub-এর Mac runner-এর ওপর আর নির্ভর করতে হয় না।
