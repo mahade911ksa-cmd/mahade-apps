@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>ভিডিও ডাউনলোডার / Video Downloader</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,'Noto Sans Bengali','Hind Siliguri',sans-serif;background:#0a0e14;color:#e8eef5;margin:0;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#101826;border-bottom:1px solid #1e2a3d}
+header h1{font-size:18px;margin:0;flex:1}
+button{background:#14273d;color:#e8eef5;border:1px solid #2a3c55;border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer}
+button:hover{background:#1a3a5c}
+button.primary{background:#0e7a3d;border-color:#20c79a;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+main{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#url{flex:1;min-width:280px;background:#0f1724;border:1px solid #2a3c55;border-radius:10px;color:#e8eef5;padding:11px 12px;font-size:15px}
+#msg{color:#f5c542;font-size:14px;min-height:20px}
+.card{background:#101826;border:1px solid #1e2a3d;border-radius:12px;padding:12px}
+.fmt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fmt button.sel{background:#0e7a3d;border-color:#20c79a;font-weight:700}
+.dlrow{display:flex;gap:10px;background:#101826;border:1px solid #1e2a3d;border-radius:12px;padding:10px;align-items:flex-start}
+.num{color:#20c79a;font-weight:700;font-size:17px;min-width:34px;padding-top:4px}
+.thumb{width:96px;height:54px;object-fit:cover;border-radius:8px;background:#1a2637;flex:none}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.namebox{background:#16233a;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.45}
+.barwrap{display:flex;gap:10px;align-items:center}
+.bar{flex:1;height:26px;background:#16233a;border-radius:8px;position:relative;overflow:hidden}
+.fill{height:100%;width:0;background:#20c79a;transition:width .3s}
+.pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.fmtlabel{color:#8fa3b8;font-size:13px;white-space:nowrap}
+.status{color:#8fa3b8;font-size:13px}
+.xbtn{color:#ff6b6b;font-size:18px;padding:6px 12px}
+.tick{color:#20c79a;font-size:22px;padding:4px 10px}
+select{background:#0f1724;color:#e8eef5;border:1px solid #2a3c55;border-radius:8px;padding:8px;font-size:14px}
+label{color:#8fa3b8;font-size:13px}
+#folderPath{color:#8fa3b8;font-size:13px;word-break:break-all}
+.bigthumb{width:200px;height:112px;object-fit:cover;border-radius:10px;background:#1a2637}
+.menu{position:absolute;top:52px;right:12px;background:#14273d;border:1px solid #2a3c55;border-radius:10px;padding:6px;display:none;z-index:9;min-width:220px}
+.menu button{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 10px}
+.menu button:hover{background:#1a3a5c}
+</style></head><body>
+<header>
+<h1 id="title">⬇️ ভিডিও ডাউনলোডার</h1>
+<button id="langBtn">English</button>
+<button id="menuBtn">⋮</button>
+</header>
+<div class="menu" id="menu">
+<button id="mUpdate">🔄 আপডেট দেখো</button>
+<button id="mAbout">ℹ️ About</button>
+</div>
+<main>
+<div class="row">
+<input id="url" placeholder="YouTube লিংক এখানে দাও…">
+<button id="pasteBtn">📋 পেস্ট</button>
+<button id="infoBtn" class="primary">তথ্য আনো</button>
+</div>
+<div class="row">
+<label id="folderLabel">সেভের ফোল্ডার:</label>
+<span id="folderPath"></span>
+<button id="folderBtn">ফোল্ডার বেছে নাও</button>
+<button id="openFolderBtn">ফোল্ডার খোলো</button>
+</div>
+<div id="msg"></div>
+<div id="content"></div>
+</main>
+<script>
+var lang=localStorage.getItem('dl-lang')||'bn';
+var folder=localStorage.getItem('dl-folder')||'';
+var seq=0,pending={},jobs={},queue=[],running=false,current=null;
+var T={
+ bn:{title:'⬇️ ভিডিও ডাউনলোডার',ph:'YouTube লিংক এখানে দাও…',paste:'📋 পেস্ট',info:'তথ্য আনো',
+ folder:'সেভের ফোল্ডার:',choose:'ফোল্ডার বেছে নাও',open:'ফোল্ডার খোলো',update:'🔄 আপডেট দেখো',
+ fetching:'তথ্য আনা হচ্ছে…',tool:'প্রথমবার দরকারি জিনিস নামানো হচ্ছে (একবারই)…',
+ toolDone:'প্রস্তুত ✅',bad:'লিংকটা ঠিকমতো দাও',fail:'তথ্য আনা যায়নি: ',
+ waiting:'অপেক্ষায় আছে',downloading:'ডাউনলোড হচ্ছে…',merging:'শব্দ জোড়া দিচ্ছি…',
+ done:'✓ হয়ে গেছে',cancelled:'বাতিল করা হয়েছে',failed:'হয়নি: ',retry:'↻ আবার চেষ্টা',
+ startAll:'⬇️ বেছে নেওয়াগুলো ডাউনলোড করো',selectAll:'সব বেছে নাও',videos:'টা ভিডিও',
+ quality:'মান:',audioOnly:'শুধু অডিও',summary:function(a,b){return '✅ '+a+'/'+b+'টা হয়ে গেছে'}},
+ en:{title:'⬇️ Video Downloader',ph:'Paste a YouTube link…',paste:'📋 Paste',info:'Get info',
+ folder:'Save folder:',choose:'Choose folder',open:'Open folder',update:'🔄 Check for updates',
+ fetching:'Fetching info…',tool:'Downloading needed tools (one time only)…',
+ toolDone:'Ready ✅',bad:'Please enter a valid link',fail:'Could not fetch info: ',
+ waiting:'Waiting',downloading:'Downloading…',merging:'Merging audio…',
+ done:'✓ Done',cancelled:'Cancelled',failed:'Failed: ',retry:'↻ Retry',
+ startAll:'⬇️ Download selected',selectAll:'Select all',videos:' videos',
+ quality:'Quality:',audioOnly:'Audio only',summary:function(a,b){return '✅ '+a+'/'+b+' done'}}
+};
+function t(){return T[lang]}
+function native(cmd,payload){return new Promise(function(res,rej){
+ var id='r'+(++seq);pending[id]={res:res,rej:rej};
+ window.chrome.webview.postMessage({id:id,cmd:cmd,payload:payload||{}});
+})}
+window.__nativeReply=function(m){
+ if(m.id==='__dl'){onEvent(m.result);return}
+ var p=pending[m.id];if(!p)return;delete pending[m.id];
+ if(m.ok)p.res(m.result);else p.rej(new Error(m.result));
+};
+function fmtSize(b){if(!b)return '0 KB';
+ if(b>=1000*1048576)return (b/1073741824).toFixed(2)+' GB';
+ if(b>=1048576)return (b/1048576).toFixed(b>=100*1048576?0:1)+' MB';
+ return Math.round(b/1024)+' KB'}
+function fmtDur(s){s=Math.round(s||0);var m=Math.floor(s/60),h=Math.floor(m/60);
+ return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function msg(s){document.getElementById('msg').textContent=s||''}
+function applyLang(){
+ document.getElementById('title').textContent=t().title;
+ document.getElementById('url').placeholder=t().ph;
+ document.getElementById('pasteBtn').textContent=t().paste;
+ document.getElementById('infoBtn').textContent=t().info;
+ document.getElementById('folderLabel').textContent=t().folder;
+ document.getElementById('folderBtn').textContent=t().choose;
+ document.getElementById('openFolderBtn').textContent=t().open;
+ document.getElementById('mUpdate').textContent=t().update;
+ document.getElementById('langBtn').textContent=lang==='bn'?'English':'বাংলা';
+}
+document.getElementById('langBtn').onclick=function(){
+ lang=lang==='bn'?'en':'bn';localStorage.setItem('dl-lang',lang);applyLang()};
+document.getElementById('menuBtn').onclick=function(){
+ var m=document.getElementById('menu');
+ m.style.display=m.style.display==='block'?'none':'block'};
+document.getElementById('mUpdate').onclick=function(){
+ document.getElementById('menu').style.display='none';native('checkForUpdates')};
+document.getElementById('mAbout').onclick=function(){
+ document.getElementById('menu').style.display='none';native('showAbout')};
+document.getElementById('pasteBtn').onclick=async function(){
+ try{document.getElementById('url').value=await navigator.clipboard.readText()}catch(e){}};
+document.getElementById('folderBtn').onclick=async function(){
+ var f=await native('dlChooseFolder',{folder:folder});
+ if(f){folder=f;localStorage.setItem('dl-folder',f);
+  document.getElementById('folderPath').textContent=f}};
+document.getElementById('openFolderBtn').onclick=function(){
+ if(folder)native('dlOpenFolder',{folder:folder})};
+
+function onEvent(ev){
+ if(ev.type==='tool-start'||ev.type==='tool'){
+  msg(t().tool+(ev.total?' '+fmtSize(ev.got)+' / '+fmtSize(ev.total):''));return}
+ if(ev.type==='tool-done'){msg(t().toolDone);return}
+ var j=jobs[ev.jobId];if(!j)return;
+ if(ev.type==='progress'){
+  var pct=ev.total?Math.min(99,Math.floor(ev.got*100/ev.total)):0;
+  j.fill.style.width=pct+'%';j.pct.textContent=pct+'%';
+  j.status.textContent=t().downloading+' '+fmtSize(ev.got)+
+   (ev.total?' / ~'+fmtSize(ev.total):'')+
+   (ev.speed?' • '+fmtSize(ev.speed)+'/s':'');
+ }else if(ev.type==='stage'&&ev.stage==='merge'){
+  j.status.textContent=t().merging}
+}
+function makeRow(n,item,label){
+ var row=document.createElement('div');row.className='dlrow';
+ row.innerHTML='<div class="num">'+n+'.</div>'+
+  '<img class="thumb" src="'+esc(item.thumbnail)+'" onerror="this.style.visibility=\'hidden\'">'+
+  '<div class="body"><div class="namebox">'+esc(item.title)+'</div>'+
+  '<div class="barwrap"><div class="bar"><div class="fill"></div>'+
+  '<div class="pct">0%</div></div><span class="fmtlabel">'+esc(label)+'</span></div>'+
+  '<div class="status">'+t().waiting+'</div></div>'+
+  '<button class="xbtn" title="Cancel">✕</button>';
+ return {row:row,fill:row.querySelector('.fill'),pct:row.querySelector('.pct'),
+  status:row.querySelector('.status'),x:row.querySelector('.xbtn')};
+}
+async function runQueue(){
+ if(running)return;running=true;
+ while(queue.length){
+  var job=queue.shift();current=job;
+  if(job.cancelled){job.ui.status.textContent=t().cancelled;continue}
+  job.ui.status.textContent=t().downloading;
+  var r;
+  try{r=await native('dlStart',{jobId:job.id,url:job.item.url,
+   mode:job.mode,height:job.height,folder:job.folder})}
+  catch(e){r={ok:false,error:e.message}}
+  if(r.ok){
+   job.ui.fill.style.width='100%';job.ui.pct.textContent='100%';
+   job.ui.status.textContent=t().done;
+   job.ui.x.outerHTML='<span class="tick">✓</span>';job.done=true;
+  }else if(r.cancelled||job.cancelled){
+   job.ui.status.textContent=t().cancelled;addRetry(job);
+  }else{
+   job.ui.status.textContent=t().failed+(r.error||'');addRetry(job);
+  }
+ }
+ current=null;running=false;showSummary();
+}
+function addRetry(job){
+ var b=document.createElement('button');b.textContent=t().retry;
+ b.onclick=function(){b.remove();job.cancelled=false;
+  job.ui.fill.style.width='0';job.ui.pct.textContent='0%';
+  job.ui.status.textContent=t().waiting;queue.push(job);runQueue()};
+ job.ui.status.after(b);
+}
+var summaryEl=null,allJobs=[];
+function showSummary(){
+ if(!summaryEl||!allJobs.length)return;
+ var done=allJobs.filter(function(j){return j.done}).length;
+ summaryEl.textContent=t().summary(done,allJobs.length);
+}
+function enqueue(items,mode,height,label,subfolder){
+ var content=document.getElementById('content');content.innerHTML='';
+ summaryEl=document.createElement('div');summaryEl.className='card';
+ content.appendChild(summaryEl);allJobs=[];queue=[];
+ var dest=subfolder?folder+'/'+subfolder:folder;
+ items.forEach(function(item,i){
+  var ui=makeRow(i+1,item,label);content.appendChild(ui.row);
+  var job={id:'job'+(++seq),item:item,mode:mode,height:height,
+   folder:dest,ui:ui,cancelled:false,done:false};
+  jobs[job.id]=job;allJobs.push(job);queue.push(job);
+  ui.x.onclick=function(){job.cancelled=true;
+   if(current===job)native('dlCancel',{jobId:job.id});
+   else{ui.status.textContent=t().cancelled;addRetry(job)}};
+ });
+ runQueue();
+}
+function qualitySelect(heights){
+ var opts=(heights&&heights.length?heights:[1080,720,480,360])
+  .filter(function(h){return h<=1080});
+ var html='<label>'+t().quality+'</label> <select id="qsel">';
+ opts.forEach(function(h){html+='<option value="'+h+'"'+
+  (h===720||(!opts.includes(720)&&h===opts[0])?' selected':'')+'>'+h+'p MP4</option>'});
+ html+='<option value="m4a">'+t().audioOnly+' M4A</option>'+
+  '<option value="mp3">'+t().audioOnly+' MP3</option></select>';
+ return html;
+}
+function selModeHeight(){
+ var v=document.getElementById('qsel').value;
+ if(v==='m4a'||v==='mp3')return{mode:v,height:0,label:t().audioOnly+' '+v.toUpperCase()};
+ return{mode:'video',height:Number(v),label:v+'p MP4'};
+}
+document.getElementById('infoBtn').onclick=async function(){
+ var url=document.getElementById('url').value.trim();
+ if(!/^https?:\/\//.test(url)){msg(t().bad);return}
+ msg(t().fetching);
+ var info;
+ try{info=await native('dlInfo',{url:url})}catch(e){msg(t().fail+e.message);return}
+ msg('');
+ var content=document.getElementById('content');
+ if(info.kind==='video'){
+  content.innerHTML='<div class="card"><div class="row">'+
+   '<img class="bigthumb" src="'+esc(info.thumbnail)+'">'+
+   '<div><div style="font-size:16px;font-weight:700">'+esc(info.title)+'</div>'+
+   '<div class="status">'+esc(info.uploader)+' • '+fmtDur(info.duration)+'</div>'+
+   '<div class="fmt">'+qualitySelect(info.heights)+
+   '<button class="primary" id="dlOne">⬇️ Download</button></div></div></div></div>';
+  document.getElementById('dlOne').onclick=function(){
+   var s=selModeHeight();enqueue([info],s.mode,s.height,s.label,null)};
+ }else{
+  var html='<div class="card"><div style="font-size:16px;font-weight:700">📃 '+
+   esc(info.title)+' • '+info.entries.length+t().videos+'</div>'+
+   '<div class="fmt">'+qualitySelect(null)+
+   '<button id="selAll">'+t().selectAll+'</button>'+
+   '<button class="primary" id="dlAll">'+t().startAll+'</button></div></div>';
+  info.entries.forEach(function(e,i){
+   html+='<div class="dlrow" style="margin-top:8px">'+
+    '<input type="checkbox" class="pick" data-i="'+i+'" checked>'+
+    '<div class="num">'+(i+1)+'.</div>'+
+    '<img class="thumb" loading="lazy" src="'+esc(e.thumbnail)+'" onerror="this.style.visibility=\'hidden\'">'+
+    '<div class="body"><div class="namebox">'+esc(e.title)+'</div>'+
+    '<div class="status">'+fmtDur(e.duration)+'</div></div></div>'});
+  content.innerHTML=html;
+  document.getElementById('selAll').onclick=function(){
+   content.querySelectorAll('.pick').forEach(function(c){c.checked=true})};
+  document.getElementById('dlAll').onclick=function(){
+   var picked=[];
+   content.querySelectorAll('.pick').forEach(function(c){
+    if(c.checked)picked.push(info.entries[Number(c.dataset.i)])});
+   if(!picked.length)return;
+   var s=selModeHeight();
+   var sub=info.title.replace(/[\\/:*?"<>|]/g,'').slice(0,60).trim();
+   enqueue(picked,s.mode,s.height,s.label,sub)};
+ }
+};
+applyLang();
+(async function(){
+ if(!folder){try{folder=await native('dlDefaultFolder')}catch(e){}}
+ document.getElementById('folderPath').textContent=folder;
+})();
+</script></body></html>

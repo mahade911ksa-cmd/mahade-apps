@@ -1,0 +1,11 @@
+{
+  "appId": "video-downloader",
+  "displayName": "ভিডিও ডাউনলোডার",
+  "dataDirName": "VideoDownloader",
+  "width": 980,
+  "height": 800,
+  "minWidth": 680,
+  "minHeight": 540,
+  "userAgent": "VideoDownloader/1.0",
+  "version": "1.3.2"
+}

@@ -77,6 +77,14 @@ APPS = [
          userAgent="BanglaKeyboard/1.0", icon="keyboard",
          category="public.app-category.productivity",
          linuxCategory="Utility"),
+    dict(appId="video-downloader", dirName="video-downloader",
+         bundleName="Video Downloader", displayName="ভিডিও ডাউনলোডার",
+         dataDirName="VideoDownloader", src="video-downloader-pc",
+         width=980, height=800, minWidth=680, minHeight=540,
+         userAgent="VideoDownloader/1.0", icon="download",
+         category="public.app-category.entertainment",
+         linuxCategory="Network",
+         extraFiles=["downloader.js"]),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -159,6 +167,10 @@ def draw_icon(kind, size=1024):
                 d.rounded_rectangle([x0,y0,x0+105*s,y0+100*s],radius=18*s,
                     fill=((32,199,154) if (row+col)%3==0 else (220,230,240))+(255,))
         d.rounded_rectangle([300*s,730*s,724*s,820*s],radius=24*s,fill=(245,197,66,255))
+    elif kind == "download":  # down arrow into tray
+        d.rectangle([442*s,190*s,582*s,560*s],fill=(32,199,154,255))
+        d.polygon([(300*s,520*s),(724*s,520*s),(512*s,760*s)],fill=(32,199,154,255))
+        d.rounded_rectangle([240*s,800*s,784*s,880*s],radius=36*s,fill=(245,197,66,255))
     else:  # journal lines + check
         for i in range(4):
             y = (300 + i * 140) * s
