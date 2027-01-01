@@ -62,12 +62,14 @@ body.dragging iframe{pointer-events:none}
 .msg .date{margin-left:auto;font-size:11px;color:#8fa3b8;flex:0 0 auto}
 .msg .unreadDot{width:8px;height:8px;border-radius:50%;background:#20c79a;flex:0 0 8px}
 #readPane{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0e14}
-#readHead{padding:14px 18px;border-bottom:1px solid #1c2a3a;display:none}
-#readSubj{font-size:19px;font-weight:800;margin-bottom:6px;word-break:break-word}
-.meta{font-size:13px;color:#a9bccd;line-height:1.6;word-break:break-all}
+#readHead{padding:8px 14px;border-bottom:1px solid #1c2a3a;display:none}
+#readSubj{font-size:15px;font-weight:800;margin-bottom:2px;word-break:break-word}
+.meta{font-size:12px;color:#a9bccd;line-height:1.45;word-break:break-all}
 .meta b{color:#e8eef5}
-#readActions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
-#attachBar{padding:8px 18px;display:none;gap:8px;flex-wrap:wrap;
+#readActions{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.actBtn{background:#16222f;border:1px solid #2a3a4d;color:#e8eef5;border-radius:7px;padding:4px 10px;font-size:12px;font-weight:600}
+.actBtn:hover{background:#1b2a3d}
+#attachBar{padding:5px 14px;display:none;gap:8px;flex-wrap:wrap;
  border-bottom:1px solid #1c2a3a}
 .attBtn{background:#16222f;border:1px solid #2a3a4d;color:#e8eef5;border-radius:8px;
  padding:6px 10px;font-size:13px}
@@ -113,6 +115,9 @@ body.dragging iframe{pointer-events:none}
   <button id="menuAdd"></button>
   <button id="menuUpdate"></button>
   <button id="menuLang"></button>
+  <button id="menuZoomIn"></button>
+  <button id="menuZoomOut"></button>
+  <button id="menuZoomReset"></button>
   <button id="menuAbout"></button>
 </div>
 
@@ -133,11 +138,11 @@ body.dragging iframe{pointer-events:none}
       <div id="readSubj"></div>
       <div class="meta" id="readMeta"></div>
       <div id="readActions">
-        <button class="topBtn" id="replyBtn"></button>
-        <button class="topBtn" id="forwardBtn"></button>
-        <button class="topBtn" id="unreadBtn"></button>
-        <button class="topBtn" id="deleteBtn"></button>
-        <button class="topBtn" id="viewToggleBtn" style="display:none"></button>
+        <button class="actBtn" id="replyBtn"></button>
+        <button class="actBtn" id="forwardBtn"></button>
+        <button class="actBtn" id="unreadBtn"></button>
+        <button class="actBtn" id="deleteBtn"></button>
+        <button class="actBtn" id="viewToggleBtn" style="display:none"></button>
       </div>
     </div>
     <div id="attachBar"></div>
@@ -225,7 +230,8 @@ const L={
   removeConfirm:"এই অ্যাকাউন্টটা সরিয়ে দেবে? মেইল সার্ভারে থাকবে, শুধু এই অ্যাপ থেকে যাবে।",
   deleteConfirm:"মেইলটা ট্র্যাশে পাঠাবে?",noMail:"কোনো মেইল নেই।",
   mails:"টা মেইল",fromL:"থেকে",toL:"কাকে",dateL:"তারিখ",searching:"খোঁজা হচ্ছে…",
-  textOnly:"শুধু লেখা",htmlView:"ছবিসহ দেখো",noBody:"(এই মেইলে লেখা নেই)"},
+  textOnly:"শুধু লেখা",htmlView:"ছবিসহ দেখো",noBody:"(এই মেইলে লেখা নেই)",
+  zoomIn:"🔍 জুম ইন (বড় করো)",zoomOut:"🔍 জুম আউট (ছোট করো)",zoomReset:"জুম আগের মতো (100%)"},
  en:{compose:"✏️ New Mail",refresh:"↻ Refresh",search:"Search mail…",
   addAcct:"＋ Add Account",update:"Check for updates",lang:"বাংলা",about:"About",
   inbox:"Inbox",sent:"Sent",drafts:"Drafts",junk:"Junk",spam:"Spam",trash:"Trash",
@@ -245,7 +251,8 @@ const L={
   removeConfirm:"Remove this account? Mail stays on the server; it only leaves this app.",
   deleteConfirm:"Move this message to Trash?",noMail:"No messages.",
   mails:" messages",fromL:"From",toL:"To",dateL:"Date",searching:"Searching…",
-  textOnly:"Text only",htmlView:"Show with images",noBody:"(No text in this message)"}
+  textOnly:"Text only",htmlView:"Show with images",noBody:"(No text in this message)",
+  zoomIn:"🔍 Zoom in",zoomOut:"🔍 Zoom out",zoomReset:"Reset zoom (100%)"}
 };
 let lang=localStorage.getItem("mail-lang")||"bn";
 const t=()=>L[lang];
@@ -270,7 +277,7 @@ function applyLang(){
  $("composeBtn").textContent=x.compose;$("refreshBtn").textContent=x.refresh;
  $("searchBox").placeholder=x.search;$("addAcctBtn").textContent=x.addAcct;
  $("menuAdd").textContent=x.addAcct;$("menuUpdate").textContent=x.update;
- $("menuLang").textContent=x.lang;$("menuAbout").textContent=x.about;
+ $("menuLang").textContent=x.lang;$("menuAbout").textContent=x.about;updateZoomLabels();
  $("replyBtn").textContent=x.reply;$("forwardBtn").textContent=x.forward;
  $("unreadBtn").textContent=x.unread;$("deleteBtn").textContent=x.del;
  $("addTitle").textContent=x.addTitle;$("lblService").textContent=x.service;
@@ -568,6 +575,35 @@ $("menuAbout").onclick=()=>native("showAbout");
 $("menuLang").onclick=()=>{lang=lang==="bn"?"en":"bn";
  localStorage.setItem("mail-lang",lang);applyLang();
  if(curAcct)selectFolder(curAcct,curFolder);};
+
+// ---- জুম (পুরো পেজ বড়-ছোট, সেভ থাকে) ----
+let zoom=parseFloat(localStorage.getItem("mail-zoom"))||1;
+function applyZoom(){
+ zoom=Math.min(2,Math.max(0.6,Math.round(zoom*100)/100));
+ document.body.style.zoom=zoom;
+ try{const d=$("mailFrame").contentDocument;
+  if(d&&d.body)d.body.style.zoom=zoom;}catch(e){}
+ try{localStorage.setItem("mail-zoom",String(zoom));}catch(e){}
+ updateZoomLabels();
+}
+function updateZoomLabels(){
+ const x=t(),pct=Math.round(zoom*100)+"%";
+ if($("menuZoomIn"))$("menuZoomIn").textContent=x.zoomIn+"  ("+pct+")";
+ if($("menuZoomOut"))$("menuZoomOut").textContent=x.zoomOut;
+ if($("menuZoomReset"))$("menuZoomReset").textContent=x.zoomReset;
+}
+$("menuZoomIn").onclick=e=>{e.stopPropagation();zoom+=0.1;applyZoom();};
+$("menuZoomOut").onclick=e=>{e.stopPropagation();zoom-=0.1;applyZoom();};
+$("menuZoomReset").onclick=e=>{e.stopPropagation();zoom=1;applyZoom();};
+document.addEventListener("keydown",e=>{
+ if(!(e.metaKey||e.ctrlKey))return;
+ if(e.key==="+"||e.key==="="){e.preventDefault();zoom+=0.1;applyZoom();}
+ else if(e.key==="-"||e.key==="_"){e.preventDefault();zoom-=0.1;applyZoom();}
+ else if(e.key==="0"){e.preventDefault();zoom=1;applyZoom();}
+});
+$("mailFrame").addEventListener("load",()=>{
+ try{const d=$("mailFrame").contentDocument;
+  if(d&&d.body)d.body.style.zoom=zoom;}catch(e){}});
 
 applyLang();
 loadAccounts().catch(e=>setStatus(e.message));
