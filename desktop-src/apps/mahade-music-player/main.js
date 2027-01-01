@@ -6,8 +6,9 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell, powerSaveBlocker, session } = require('electron');
 const crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
-const { RELEASES_API, RELEASE_PAGE, pickUpdate } = require('./updater');
+const { RELEASES_API, RELEASE_PAGE, pickUpdate, isTranslocated, macDestCandidates } = require('./updater');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
@@ -339,15 +340,33 @@ async function installUpdate(update) {
     await run('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', src]).catch(() => {});
     const exe = app.getPath('exe'); // .../Name.app/Contents/MacOS/Name
     const currentApp = exe.split('/Contents/MacOS/')[0];
-    const dest = currentApp.endsWith('.app') ? currentApp
-      : path.join('/Applications', newApp);
-    const staging = dest + '.new';
-    await removePath(staging);
-    await run('/usr/bin/ditto', [src, staging]);
-    await removePath(dest);
-    fs.renameSync(staging, dest);
-    await run('/usr/bin/open', ['-n', dest]);
-    app.quit();
+    // App Translocation: অ্যাপ Applications-এর বাইরে থেকে চললে macOS তাকে
+    // read-only অস্থায়ী জায়গা থেকে চালায়, সেখানে নতুন সংস্করণ বসানো যায় না
+    // (ditto ব্যর্থ হয়)। তখন নতুন সংস্করণ সরাসরি /Applications-এ, না পারলে
+    // ~/Applications-এ বসিয়ে সেখান থেকে খোলো — Mahade-কে কিছু করতে হবে না।
+    const translocated = isTranslocated(currentApp);
+    const candidates = macDestCandidates(currentApp, newApp, os.homedir());
+    let lastErr = null;
+    for (const dest of candidates) {
+      try {
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        const staging = dest + '.new';
+        await removePath(staging);
+        await run('/usr/bin/ditto', [src, staging]);
+        await removePath(dest);
+        fs.renameSync(staging, dest);
+        await run('/usr/bin/open', ['-n', dest]);
+        app.quit();
+        return;
+      } catch (e) { lastErr = e; }
+    }
+    if (translocated) {
+      const err = new Error('app translocated; could not install to Applications');
+      err.translocated = true;
+      err.cause = lastErr;
+      throw err;
+    }
+    throw lastErr || new Error('update install failed');
   }
 }
 
@@ -370,6 +389,18 @@ async function checkForUpdates(manual) {
         try { await installUpdate(update); }
         catch (e) {
           if (win) win.setProgressBar(-1);
+          if (e && e.translocated) {
+            // অ্যাপটা Applications ফোল্ডারে নেই বলে macOS আপডেট বসাতে দিচ্ছে না।
+            const r3 = await dialog.showMessageBox(win, {
+              type: 'warning', title: 'আপডেট / Update',
+              message: 'অ্যাপটা Applications ফোল্ডারে নিয়ে তারপর খুললে আপডেট হবে। / Move the app to the Applications folder, then reopen it to update.',
+              detail: 'এখন অ্যাপটা Downloads বা zip থেকে চলছে, তাই macOS নতুন সংস্করণ বসাতে দিচ্ছে না। Finder-এ অ্যাপটা টেনে Applications ফোল্ডারে রাখো, তারপর সেখান থেকে খোলো। / The app is running from Downloads or a zip, so macOS will not let it update in place.',
+              buttons: ['Applications ফোল্ডার খোলো / Open Applications', 'ডাউনলোড পেজ / Download page', 'বন্ধ / Close'],
+            });
+            if (r3.response === 0) shell.openPath('/Applications');
+            else if (r3.response === 1) shell.openExternal(update.pageUrl || RELEASE_PAGE);
+            return;
+          }
           const r2 = await dialog.showMessageBox(win, {
             type: 'warning', title: 'আপডেট / Update',
             message: 'অটোমেটিক আপডেট হয়নি। / Automatic update failed.',

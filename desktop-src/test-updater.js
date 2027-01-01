@@ -1,6 +1,6 @@
 // আপডেট লজিকের টেস্ট: node test-updater.js
 const assert = require('assert');
-const { pickUpdate, isNewer } = require('./shell/updater');
+const { pickUpdate, isNewer, isTranslocated, macDestCandidates } = require('./shell/updater');
 
 assert(isNewer('1.2.0', '1.1.0') && !isNewer('1.2.0', '1.2.0') && !isNewer('1.1.9', '1.2.0'));
 const rel = (v, assets) => ({
@@ -31,4 +31,22 @@ for (const [platform, arch, suffix] of [
   assert.strictEqual(pickUpdate(releases, 'bishwo-monitor', '1.3.0', platform, arch), null);
 }
 assert.strictEqual(pickUpdate(releases, 'xauusd-journal', '1.0.0', 'win32', 'x64'), null);
+// App Translocation শনাক্তকরণ ও গন্তব্য বাছাই
+const trans = '/private/var/folders/4k/yy/T/AppTranslocation/D264E3F4/d/Mahade Mail.app';
+assert(isTranslocated(trans));
+assert(!isTranslocated('/Applications/Mahade Mail.app'));
+assert(!isTranslocated('/Users/mahade/Downloads/Mahade Mail.app'));
+assert(!isTranslocated('') && !isTranslocated(null));
+assert.deepStrictEqual(
+  macDestCandidates(trans, 'Mahade Mail.app', '/Users/mahade'),
+  ['/Applications/Mahade Mail.app', '/Users/mahade/Applications/Mahade Mail.app']);
+assert.deepStrictEqual(
+  macDestCandidates('/Applications/Mahade Mail.app', 'Mahade Mail.app', '/Users/mahade'),
+  ['/Applications/Mahade Mail.app']);
+assert.deepStrictEqual(
+  macDestCandidates('/Users/mahade/Desktop/Mahade Mail.app', 'Mahade Mail.app', '/Users/mahade'),
+  ['/Users/mahade/Desktop/Mahade Mail.app']);
+assert.deepStrictEqual(
+  macDestCandidates('', 'Mahade Mail.app', '/Users/mahade'),
+  ['/Applications/Mahade Mail.app', '/Users/mahade/Applications/Mahade Mail.app']);
 console.log('updater tests PASS');

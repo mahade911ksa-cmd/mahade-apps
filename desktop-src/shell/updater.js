@@ -48,4 +48,19 @@ function pickUpdate(releases, appId, currentVersion, platform, arch) {
   }
   return best;
 }
-module.exports = { REPO, RELEASES_API, RELEASE_PAGE, parseVersion, isNewer, assetPattern, pickUpdate };
+// macOS App Translocation: quarantine-ওয়ালা অ্যাপ Applications-এর বাইরে
+// (Downloads/zip) থেকে চালালে macOS তাকে read-only অস্থায়ী জায়গা থেকে
+// চালায় — পথে /AppTranslocation/ থাকে, নিজের জায়গায় আপডেট বসানো যায় না।
+function isTranslocated(appPath) {
+  return typeof appPath === 'string' && appPath.includes('/AppTranslocation/');
+}
+// Mac-এ নতুন .app কোথায় বসবে তার প্রার্থী তালিকা (ক্রম অনুযায়ী চেষ্টা হবে)।
+// Translocated হলে নিজের (read-only) জায়গা বাদ দিয়ে /Applications, তারপর
+// ~/Applications। স্বাভাবিক হলে নিজের জায়গাতেই বদলি।
+function macDestCandidates(currentApp, newApp, homeDir) {
+  if (isTranslocated(currentApp) || !currentApp || !currentApp.endsWith('.app')) {
+    return ['/Applications/' + newApp, homeDir + '/Applications/' + newApp];
+  }
+  return [currentApp];
+}
+module.exports = { REPO, RELEASES_API, RELEASE_PAGE, parseVersion, isNewer, assetPattern, pickUpdate, isTranslocated, macDestCandidates };

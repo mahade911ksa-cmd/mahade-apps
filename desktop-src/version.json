@@ -1,4 +1,1 @@
-{
- "version": "1.2.9",
- "notes": "মাহাদে মেইল: মেইলের লেখা ও ছবি এখন খুললেই দেখা যাবে (আগে কিছু মেইলে ফাঁকা দেখাত), আর ফোল্ডার/তালিকার প্যানেল টেনে ছোট-বড় করা যাবে। / Mahade Mail: message body and images now show on open (some mail appeared blank before); folder/list panels are drag-resizable."
-}
+{"notes":"Mac-এ অ্যাপ Applications ফোল্ডারের বাইরে (Downloads/zip) থেকে চললেও এখন আপডেট নিজে নিজে Applications-এ বসে যাবে; আগে macOS-এর App Translocation-এর কারণে অটো আপডেট ব্যর্থ হতো। / On Mac, updates now install into Applications automatically even when the app was launched from Downloads or a zip (App Translocation previously made auto-update fail).","version":"1.3.0"}
