@@ -137,8 +137,8 @@
     },
     "com.mahade.videodownloader": {
       "name": "ভিডিও ডাউনলোডার",
-      "versionCode": 6,
-      "versionName": "1.5",
+      "versionCode": 7,
+      "versionName": "1.6",
       "url": "https://raw.githubusercontent.com/mahade911ksa-cmd/mahade-apps/main/apks/video-downloader.apk.b64"
     },
     "com.mahade.drawingnote": {
