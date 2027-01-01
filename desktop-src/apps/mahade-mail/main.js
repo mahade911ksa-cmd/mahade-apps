@@ -316,16 +316,23 @@ async function installUpdate(update) {
     await removePath(extract);
     fs.mkdirSync(extract, { recursive: true });
     await run('/usr/bin/ditto', ['-x', '-k', file, extract]);
-    // zip-এ .app সরাসরি থাকতে পারে, আবার একটা ফোল্ডারের ভেতরেও থাকতে পারে
-    let src = null;
-    for (const n of fs.readdirSync(extract)) {
-      const p = path.join(extract, n);
-      if (n.endsWith('.app')) { src = p; break; }
-      if (fs.statSync(p).isDirectory()) {
-        const inner = fs.readdirSync(p).find(m => m.endsWith('.app'));
-        if (inner) { src = path.join(p, inner); break; }
+    // zip-এ .app সরাসরি থাকতে পারে, আবার ফোল্ডারের ভেতরেও থাকতে পারে
+    // (যেমন mahade-office-darwin-x64/Mahade Office.app) — recursive খোঁজো।
+    // .app-এর ভেতরে ঢুকবে না (ওর ভেতরেও .app থাকতে পারে)।
+    const findApp = dirPath => {
+      for (const n of fs.readdirSync(dirPath)) {
+        const p = path.join(dirPath, n);
+        if (n.endsWith('.app')) return p;
+        try {
+          if (fs.statSync(p).isDirectory()) {
+            const found = findApp(p);
+            if (found) return found;
+          }
+        } catch {}
       }
-    }
+      return null;
+    };
+    const src = findApp(extract);
     if (!src) throw new Error('no .app in zip');
     const newApp = path.basename(src);
     // নিজে ডাউনলোড করা unsigned অ্যাপে Gatekeeper-এর quarantine সরানো
