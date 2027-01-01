@@ -29,6 +29,10 @@ input::placeholder,textarea::placeholder{color:#7d92a8}
  color:#e8eef5;font-size:14px;padding:9px 12px;border-radius:7px}
 #menu button:hover{background:#1b2a3d}
 #main{flex:1;display:flex;min-height:0}
+.divider{flex:0 0 6px;cursor:col-resize;background:#14202f;position:relative;z-index:5}
+.divider:hover,.divider.dragging{background:#20c79a}
+body.dragging{cursor:col-resize;user-select:none}
+body.dragging iframe{pointer-events:none}
 #side{width:250px;flex:0 0 250px;background:#0d141f;border-right:1px solid #1c2a3a;
  overflow-y:auto;padding:10px 8px}
 .acct{margin-bottom:14px}
@@ -117,10 +121,12 @@ input::placeholder,textarea::placeholder{color:#7d92a8}
     <div id="accounts"></div>
     <button class="topBtn" id="addAcctBtn"></button>
   </div>
+  <div class="divider" id="divSide" title="টেনে ছোট-বড় করো / Drag to resize"></div>
   <div id="listPane">
     <div id="listHead"><span id="listTitle"></span><small id="listCount"></small></div>
     <div id="msgList"></div>
   </div>
+  <div class="divider" id="divList" title="টেনে ছোট-বড় করো / Drag to resize"></div>
   <div id="readPane">
     <div id="empty"><div class="big">✉️</div><div id="emptyText"></div></div>
     <div id="readHead">
@@ -131,10 +137,11 @@ input::placeholder,textarea::placeholder{color:#7d92a8}
         <button class="topBtn" id="forwardBtn"></button>
         <button class="topBtn" id="unreadBtn"></button>
         <button class="topBtn" id="deleteBtn"></button>
+        <button class="topBtn" id="viewToggleBtn" style="display:none"></button>
       </div>
     </div>
     <div id="attachBar"></div>
-    <iframe id="mailFrame" sandbox="allow-popups"></iframe>
+    <iframe id="mailFrame" sandbox="allow-same-origin allow-popups"></iframe>
     <div id="mailText"></div>
   </div>
 </div>
@@ -217,7 +224,8 @@ const L={
   customNote:"তোমার মেইল সার্ভিসের IMAP ও SMTP সার্ভারের ঠিকানা দাও। পাসওয়ার্ড এনক্রিপ্ট করে শুধু এই কম্পিউটারেই থাকবে।",
   removeConfirm:"এই অ্যাকাউন্টটা সরিয়ে দেবে? মেইল সার্ভারে থাকবে, শুধু এই অ্যাপ থেকে যাবে।",
   deleteConfirm:"মেইলটা ট্র্যাশে পাঠাবে?",noMail:"কোনো মেইল নেই।",
-  mails:"টা মেইল",fromL:"থেকে",toL:"কাকে",dateL:"তারিখ",searching:"খোঁজা হচ্ছে…"},
+  mails:"টা মেইল",fromL:"থেকে",toL:"কাকে",dateL:"তারিখ",searching:"খোঁজা হচ্ছে…",
+  textOnly:"শুধু লেখা",htmlView:"ছবিসহ দেখো",noBody:"(এই মেইলে লেখা নেই)"},
  en:{compose:"✏️ New Mail",refresh:"↻ Refresh",search:"Search mail…",
   addAcct:"＋ Add Account",update:"Check for updates",lang:"বাংলা",about:"About",
   inbox:"Inbox",sent:"Sent",drafts:"Drafts",junk:"Junk",spam:"Spam",trash:"Trash",
@@ -236,7 +244,8 @@ const L={
   customNote:"Enter your mail service's IMAP and SMTP servers. The password is stored encrypted on this computer only.",
   removeConfirm:"Remove this account? Mail stays on the server; it only leaves this app.",
   deleteConfirm:"Move this message to Trash?",noMail:"No messages.",
-  mails:" messages",fromL:"From",toL:"To",dateL:"Date",searching:"Searching…"}
+  mails:" messages",fromL:"From",toL:"To",dateL:"Date",searching:"Searching…",
+  textOnly:"Text only",htmlView:"Show with images",noBody:"(No text in this message)"}
 };
 let lang=localStorage.getItem("mail-lang")||"bn";
 const t=()=>L[lang];
@@ -375,17 +384,104 @@ async function openMessage(m){
      catch(e){setStatus(e.message);}};
     bar.appendChild(b);});
   }else bar.style.display="none";
-  if(full.html){
-   $("mailText").style.display="none";
-   const frame=$("mailFrame");frame.style.display="block";
-   frame.srcdoc=full.html.replace(/<script[\s\S]*?<\/script>/gi,"");
-  }else{
-   $("mailFrame").style.display="none";
-   const tx=$("mailText");tx.style.display="block";tx.textContent=full.text||"";
-  }
+  renderBody(full);
   setStatus("");
  }catch(e){setStatus(e.message);}
 }
+
+// ---- মেইলের body: ছবি অটো লোড হবে, script চলবে না; HTML ফাঁকা হলে লেখা দেখাবে ----
+let bodyMode="html";
+function htmlVisibleText(html){
+ const d=document.createElement("div");
+ d.innerHTML=String(html||"").replace(/<script[\s\S]*?<\/script>/gi,"")
+  .replace(/<style[\s\S]*?<\/style>/gi,"");
+ return (d.textContent||"").replace(/\s+/g," ").trim();
+}
+function wrapMailHtml(html){
+ let h=String(html||"")
+  .replace(/<script[\s\S]*?<\/script>/gi,"")
+  .replace(/<(iframe|object|embed|form|base)[\s\S]*?(?:<\/\1\s*>|\/>|>)/gi,"")
+  .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,"")
+  .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi,'$1="#"');
+ const style="<style>html,body{margin:0;padding:0;background:#fff}"+
+  "body{font-family:-apple-system,'Noto Sans Bengali','Segoe UI',sans-serif;"+
+  "color:#111;font-size:15px;line-height:1.6;padding:18px;word-wrap:break-word}"+
+  "img{max-width:100%!important;height:auto}table{max-width:100%}"+
+  "a{color:#0b6e4f}</style><base target=\"_blank\">";
+ if(/<head[^>]*>/i.test(h))return h.replace(/<head[^>]*>/i,m=>m+style);
+ if(/<html[^>]*>/i.test(h))return h.replace(/<html[^>]*>/i,m=>m+"<head>"+style+"</head>");
+ return "<!DOCTYPE html><html><head><meta charset=\"utf-8\">"+style+
+  "</head><body>"+h+"</body></html>";
+}
+function renderBody(full){
+ const hasHtml=!!(full.html&&full.html.trim());
+ const hasText=!!(full.text&&full.text.trim());
+ const vis=hasHtml?htmlVisibleText(full.html):"";
+ const imgCount=hasHtml?(full.html.match(/<img[\s>]/gi)||[]).length:0;
+ // HTML-এ দেখার মতো লেখা/ছবি না থাকলে plain text-ই দেখাও (ফাঁকা সাদা পেজ নয়)
+ bodyMode=(hasHtml&&(vis.length>=20||imgCount>0||!hasText))?"html":"text";
+ const tg=$("viewToggleBtn");
+ tg.style.display=(hasHtml&&hasText)?"":"none";
+ tg.textContent=bodyMode==="html"?t().textOnly:t().htmlView;
+ showBody(full);
+}
+function showBody(full){
+ const frame=$("mailFrame"),tx=$("mailText");
+ if(bodyMode==="html"&&full.html){
+  tx.style.display="none";frame.style.display="block";
+  frame.onload=()=>{
+   try{
+    const doc=frame.contentDocument;
+    const txt=doc&&doc.body?(doc.body.innerText||"").trim():"";
+    const imgs=doc?doc.images.length:0;
+    if(!txt&&!imgs&&full.text&&full.text.trim()){
+     bodyMode="text";$("viewToggleBtn").textContent=t().htmlView;showBody(full);
+    }
+   }catch(e){}
+  };
+  frame.srcdoc=wrapMailHtml(full.html);
+ }else{
+  frame.style.display="none";frame.removeAttribute("srcdoc");
+  tx.style.display="block";
+  tx.textContent=(full.text&&full.text.trim())?full.text:
+   (full.html?htmlVisibleText(full.html):"")||t().noBody;
+ }
+}
+$("viewToggleBtn").onclick=()=>{if(!curMsg)return;
+ bodyMode=bodyMode==="html"?"text":"html";
+ $("viewToggleBtn").textContent=bodyMode==="html"?t().textOnly:t().htmlView;
+ showBody(curMsg);};
+
+// ---- প্যানেল টেনে ছোট-বড় (সাইজ সেভ থাকে, ডাবল-ক্লিকে আগের সাইজ) ----
+(function(){
+ const DEF={side:250,list:360};
+ let w={...DEF};
+ try{w={...DEF,...JSON.parse(localStorage.getItem("mail-pane-widths")||"{}")};}catch(e){}
+ const side=$("side"),list=$("listPane");
+ function apply(){
+  w.side=Math.min(440,Math.max(150,w.side));
+  w.list=Math.min(640,Math.max(220,w.list));
+  side.style.width=w.side+"px";side.style.flexBasis=w.side+"px";
+  list.style.width=w.list+"px";list.style.flexBasis=w.list+"px";
+ }
+ function save(){try{localStorage.setItem("mail-pane-widths",JSON.stringify(w));}catch(e){}}
+ function drag(div,key){
+  div.addEventListener("pointerdown",e=>{
+   e.preventDefault();div.setPointerCapture(e.pointerId);
+   div.classList.add("dragging");document.body.classList.add("dragging");
+   const startX=e.clientX,startW=w[key];
+   const move=ev=>{w[key]=startW+(ev.clientX-startX);apply();};
+   const up=()=>{div.classList.remove("dragging");
+    document.body.classList.remove("dragging");
+    div.removeEventListener("pointermove",move);
+    div.removeEventListener("pointerup",up);save();};
+   div.addEventListener("pointermove",move);
+   div.addEventListener("pointerup",up);
+  });
+  div.addEventListener("dblclick",()=>{w[key]=DEF[key];apply();save();});
+ }
+ drag($("divSide"),"side");drag($("divList"),"list");apply();
+})();
 
 // ---- compose ----
 function openCompose(prefill){

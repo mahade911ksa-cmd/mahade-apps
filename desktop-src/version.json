@@ -1,1 +1,4 @@
-{"version": "1.2.8", "notes": "ঠিক করা: Mac-এ অটোমেটিক আপডেট ব্যর্থ হওয়ার বাগ (ENOTDIR) ঠিক করা হয়েছে — এই সংস্করণ থেকে পরের আপডেটগুলো অটোমেটিক হবে। / Fixed: macOS automatic update failure (ENOTDIR); updates from this version onward install automatically."}
+{
+ "version": "1.2.9",
+ "notes": "মাহাদে মেইল: মেইলের লেখা ও ছবি এখন খুললেই দেখা যাবে (আগে কিছু মেইলে ফাঁকা দেখাত), আর ফোল্ডার/তালিকার প্যানেল টেনে ছোট-বড় করা যাবে। / Mahade Mail: message body and images now show on open (some mail appeared blank before); folder/list panels are drag-resizable."
+}

@@ -222,18 +222,50 @@ async function fetchParsed(a, folder, uid) {
   });
 }
 
+// HTML থেকে দেখার মতো লেখা বের করো (plain text part না থাকলে fallback)
+function htmlToText(html) {
+  return String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|tr|li|h[1-6])>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/[ \t]+/g, ' ').replace(/\n\s*\n\s*\n+/g, '\n\n')
+    .trim();
+}
+// embedded (cid:) ছবি data URI করে HTML-এ বসাও, যাতে খুললেই দেখা যায়
+function embedCidImages(html, attachments) {
+  let out = String(html || '');
+  for (const att of attachments || []) {
+    const cid = String(att.cid || att.contentId || '').replace(/^<|>$/g, '');
+    if (!cid || !att.content) continue;
+    const uri = `data:${att.contentType || 'application/octet-stream'};base64,` +
+      att.content.toString('base64');
+    for (const variant of [cid, encodeURIComponent(cid)]) {
+      out = out.split('cid:' + variant).join(uri);
+    }
+  }
+  return out;
+}
+
 async function getMessage(accountId, folder, uid) {
   const a = getAccount(accountId);
   const parsed = await fetchParsed(a, folder, uid)
     .catch(e => { throw new Error(friendlyError(e, a.preset)); });
+  const html = parsed.html ? embedCidImages(parsed.html, parsed.attachments) : '';
+  const text = (parsed.text && parsed.text.trim()) ? parsed.text
+    : (html ? htmlToText(html) : '');
   return {
     subject: parsed.subject || '(বিষয় নেই / No subject)',
     from: parsed.from ? parsed.from.text : '',
     to: parsed.to ? parsed.to.text : '',
     cc: parsed.cc ? parsed.cc.text : '',
     date: parsed.date ? parsed.date.toISOString() : '',
-    html: parsed.html || '',
-    text: parsed.text || '',
+    html,
+    text,
     attachments: (parsed.attachments || []).map((att, i) => ({
       index: i, filename: att.filename || `attachment-${i + 1}`,
       size: att.size || (att.content ? att.content.length : 0),
