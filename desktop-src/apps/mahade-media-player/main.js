@@ -309,13 +309,25 @@ async function installUpdate(update) {
       app.quit();
     } else { shell.showItemInFolder(file); }
   } else if (process.platform === 'darwin') {
+    // Electron-এর ASAR প্যাচ .asar ফাইলকে ফোল্ডার ভাবে, তাই fs.rmSync
+    // .app মোছার সময় ENOTDIR দেয়। /bin/rm দিয়ে মোছো (প্যাচের বাইরে)।
+    const removePath = p => run('/bin/rm', ['-rf', p]);
     const extract = path.join(dir, 'extracted');
-    fs.rmSync(extract, { recursive: true, force: true });
+    await removePath(extract);
     fs.mkdirSync(extract, { recursive: true });
     await run('/usr/bin/ditto', ['-x', '-k', file, extract]);
-    const newApp = fs.readdirSync(extract).find(n => n.endsWith('.app'));
-    if (!newApp) throw new Error('no .app in zip');
-    const src = path.join(extract, newApp);
+    // zip-এ .app সরাসরি থাকতে পারে, আবার একটা ফোল্ডারের ভেতরেও থাকতে পারে
+    let src = null;
+    for (const n of fs.readdirSync(extract)) {
+      const p = path.join(extract, n);
+      if (n.endsWith('.app')) { src = p; break; }
+      if (fs.statSync(p).isDirectory()) {
+        const inner = fs.readdirSync(p).find(m => m.endsWith('.app'));
+        if (inner) { src = path.join(p, inner); break; }
+      }
+    }
+    if (!src) throw new Error('no .app in zip');
+    const newApp = path.basename(src);
     // নিজে ডাউনলোড করা unsigned অ্যাপে Gatekeeper-এর quarantine সরানো
     await run('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', src]).catch(() => {});
     const exe = app.getPath('exe'); // .../Name.app/Contents/MacOS/Name
@@ -323,9 +335,9 @@ async function installUpdate(update) {
     const dest = currentApp.endsWith('.app') ? currentApp
       : path.join('/Applications', newApp);
     const staging = dest + '.new';
-    fs.rmSync(staging, { recursive: true, force: true });
+    await removePath(staging);
     await run('/usr/bin/ditto', [src, staging]);
-    fs.rmSync(dest, { recursive: true, force: true });
+    await removePath(dest);
     fs.renameSync(staging, dest);
     await run('/usr/bin/open', ['-n', dest]);
     app.quit();
