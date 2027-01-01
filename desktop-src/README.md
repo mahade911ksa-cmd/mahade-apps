@@ -55,3 +55,5 @@ install ধাপেই build ভেঙে যায়।)
 
 > নোট (২০২৬-১২-৩১): Mac build এখন Linux runner-এই হয় (packager দিয়ে),
 > GitHub-এর Mac runner-এর ওপর আর নির্ভর করতে হয় না।
+
+- ভিডিও ডাউনলোডার (Video Downloader): YouTube ভিডিও/প্লেলিস্ট, অডিও M4A/MP3।
