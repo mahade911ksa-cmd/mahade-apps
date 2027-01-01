@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>বাংলা কিবোর্ড / Bangla Keyboard</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,'Noto Sans Bengali','Hind Siliguri',sans-serif;background:#0a0e14;color:#e8eef5;margin:0;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#101826;border-bottom:1px solid #1e2a3d}
+header h1{font-size:18px;margin:0;flex:1}
+button{background:#14273d;color:#e8eef5;border:1px solid #20c79a;border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer}
+button:hover{background:#1a3a5c}
+button.primary{background:#0e7a3d;border-color:#20c79a;font-weight:700}
+main{flex:1;display:flex;flex-direction:column;padding:14px;gap:10px;min-height:0}
+label{color:#8fa3b8;font-size:13px}
+textarea{width:100%;border-radius:10px;border:1px solid #2a3c55;background:#0f1724;color:#e8eef5;padding:12px;line-height:1.7;resize:none}
+#en{height:90px;font-size:16px}
+#bn{flex:1;min-height:140px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#layout{display:none;background:#0f1724;border:1px solid #2a3c55;border-radius:10px;padding:12px;font-size:14px;line-height:2}
+#layout b{color:#20c79a}
+#msg{color:#20c79a;font-size:13px}
+</style></head><body>
+<header>
+<h1 id="title">⌨️ বাংলা কিবোর্ড</h1>
+<button id="langBtn">English</button>
+<button id="menuBtn">⋮</button>
+</header>
+<main>
+<label id="enLabel">ইংরেজিতে লেখো (যেমন: ami banglay likhi)</label>
+<textarea id="en" placeholder="ami banglay likhi..."></textarea>
+<label id="bnLabel">বাংলা লেখা</label>
+<textarea id="bn"></textarea>
+<div class="row">
+<button class="primary" id="copyBtn">📋 কপি করো</button>
+<button id="clearBtn">মুছে ফেলো</button>
+<button id="layoutBtn">কিবোর্ড লেআউট</button>
+<span id="fontLabel">লেখার সাইজ</span>
+<button id="fontMinus">−</button><button id="fontPlus">+</button>
+<span id="msg"></span>
+</div>
+<div id="layout"></div>
+</main>
+<script>
+function native(cmd){try{window.chrome.webview.postMessage({id:Date.now(),cmd:cmd,payload:{}})}catch(e){}}
+// ---- Avro phonetic (সরল রূপ) ----
+var CONS={kh:'খ',gh:'ঘ',ng:'ঙ',chh:'ছ',ch:'চ',jh:'ঝ',Th:'ঠ',Dh:'ঢ',th:'থ',dh:'ধ',ph:'ফ',bh:'ভ',sh:'শ',Sh:'ষ',Ng:'ং',k:'ক',g:'গ',c:'চ',j:'জ',T:'ট',D:'ড',t:'ত',d:'দ',n:'ন',p:'প',f:'ফ',b:'ব',m:'ম',y:'য',r:'র',l:'ল',w:'ও',z:'য',v:'ভ',s:'স',h:'হ',R:'ড়',Rh:'ঢ়',Y:'য়',x:'ক্স',q:'ক'};
+var VOW={a:['অ','া'],A:['আ','া'],i:['ই','ি'],I:['ঈ','ী'],u:['উ','ু'],U:['ঊ','ূ'],e:['এ','ে'],oi:['ঐ','ৈ'],o:['ও','ো'],ou:['ঔ','ৌ'],ri:['ঋ','ৃ']};
+var CONS_KEYS=Object.keys(CONS).sort(function(a,b){return b.length-a.length});
+var VOW_KEYS=Object.keys(VOW).sort(function(a,b){return b.length-a.length});
+function matchAt(s,i,keys){for(var k=0;k<keys.length;k++){if(s.substr(i,keys[k].length)===keys[k])return keys[k]}return null}
+function convertWord(w){
+  var out='',i=0,prevCons=false;
+  while(i<w.length){
+    var c=matchAt(w,i,CONS_KEYS),v=matchAt(w,i,VOW_KEYS);
+    if(c&&(!v||c.length>=v.length)){
+      // ng শব্দের মাঝে/শেষে ং হয়, শুরুতে ঙ
+      var ch=CONS[c];
+      if(c==='ng'&&i>0)ch='ং';
+      if(c==='y'&&i>0&&!prevCons)ch='য়';
+      if(prevCons&&ch!=='ং')out+='্';
+      out+=ch;i+=c.length;prevCons=(ch!=='ং');
+      // পরের স্বরধ্বনি কার হিসেবে
+      var v2=matchAt(w,i,VOW_KEYS);
+      if(v2&&prevCons){
+        if(v2==='o'&&i+1<w.length){i+=1} // অন্তর্নিহিত অ
+        else{out+=VOW[v2][1];i+=v2.length}
+        prevCons=false;
+      }
+    }else if(v){
+      out+=(v==='a'&&i===0)?'আ':VOW[v][0];i+=v.length;prevCons=false;
+    }else{
+      var ch2=w[i];
+      if(ch2==='.'){out+='।'}else if(ch2==='`'){}else out+=ch2;
+      i++;prevCons=false;
+    }
+  }
+  return out;
+}
+function convert(s){return s.split(/(\s+)/).map(function(p){return /^\s+$/.test(p)?p:convertWord(p)}).join('')}
+// ---- UI ----
+var en=document.getElementById('en'),bn=document.getElementById('bn'),msg=document.getElementById('msg');
+var fontSize=parseInt(localStorage.getItem('bk-font')||'22',10);
+function applyFont(){bn.style.fontSize=fontSize+'px';localStorage.setItem('bk-font',fontSize)}
+applyFont();
+en.value=localStorage.getItem('bk-en')||'';
+function refresh(){bn.value=convert(en.value);localStorage.setItem('bk-en',en.value)}
+en.addEventListener('input',refresh);refresh();
+document.getElementById('copyBtn').onclick=function(){
+  bn.select();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(bn.value)}
+  else{document.execCommand('copy')}
+  msg.textContent='কপি হয়েছে ✓';setTimeout(function(){msg.textContent=''},2000);
+};
+document.getElementById('clearBtn').onclick=function(){en.value='';refresh();en.focus()};
+document.getElementById('fontPlus').onclick=function(){fontSize=Math.min(48,fontSize+2);applyFont()};
+document.getElementById('fontMinus').onclick=function(){fontSize=Math.max(14,fontSize-2);applyFont()};
+var layout=document.getElementById('layout');
+layout.innerHTML='<b>ক খ গ ঘ ঙ</b> = k kh g gh ng &nbsp; <b>চ ছ জ ঝ</b> = c/ch chh j jh &nbsp; <b>ট ঠ ড ঢ</b> = T Th D Dh &nbsp; <b>ত থ দ ধ ন</b> = t th d dh n<br><b>প ফ ব ভ ম</b> = p ph/f b bh/v m &nbsp; <b>য র ল শ ষ স হ</b> = y/z r l sh Sh s h &nbsp; <b>ড় ঢ় য়</b> = R Rh Y<br><b>আ া</b> = a/A &nbsp; <b>ই ি</b> = i &nbsp; <b>উ ু</b> = u &nbsp; <b>এ ে</b> = e &nbsp; <b>ঐ ৈ</b> = oi &nbsp; <b>ও ো</b> = o &nbsp; <b>ঔ ৌ</b> = ou &nbsp; <b>ঋ ৃ</b> = ri &nbsp; <b>ং</b> = ng (মাঝে) &nbsp; <b>।</b> = .';
+document.getElementById('layoutBtn').onclick=function(){layout.style.display=layout.style.display==='block'?'none':'block'};
+var isBn=true;
+document.getElementById('langBtn').onclick=function(){
+  isBn=!isBn;
+  document.getElementById('title').textContent=isBn?'⌨️ বাংলা কিবোর্ড':'⌨️ Bangla Keyboard';
+  document.getElementById('enLabel').textContent=isBn?'ইংরেজিতে লেখো (যেমন: ami banglay likhi)':'Type in English (e.g. ami banglay likhi)';
+  document.getElementById('bnLabel').textContent=isBn?'বাংলা লেখা':'Bengali text';
+  document.getElementById('copyBtn').textContent=isBn?'📋 কপি করো':'📋 Copy';
+  document.getElementById('clearBtn').textContent=isBn?'মুছে ফেলো':'Clear';
+  document.getElementById('layoutBtn').textContent=isBn?'কিবোর্ড লেআউট':'Keyboard layout';
+  document.getElementById('fontLabel').textContent=isBn?'লেখার সাইজ':'Font size';
+  this.textContent=isBn?'English':'বাংলা';
+};
+document.getElementById('menuBtn').onclick=function(){
+  var c=confirm(isBn?'আপডেট দেখতে OK, About দেখতে Cancel চাপো':'OK = Check for updates, Cancel = About');
+  native(c?'checkForUpdates':'showAbout');
+};
+en.focus();
+</script></body></html>

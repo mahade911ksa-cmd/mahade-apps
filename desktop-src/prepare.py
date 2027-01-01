@@ -70,6 +70,13 @@ APPS = [
          category="public.app-category.music",
          linuxCategory="AudioVideo",
          extraFiles=["media.js"]),
+    dict(appId="bangla-keyboard", dirName="bangla-keyboard",
+         bundleName="Bangla Keyboard", displayName="বাংলা কিবোর্ড",
+         dataDirName="BanglaKeyboard", src="bangla-keyboard-pc",
+         width=1000, height=760, minWidth=640, minHeight=520,
+         userAgent="BanglaKeyboard/1.0", icon="keyboard",
+         category="public.app-category.productivity",
+         linuxCategory="Utility"),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -145,6 +152,13 @@ def draw_icon(kind, size=1024):
             x = (300 + i * 170) * s
             d.rounded_rectangle([x, (880-h)*s, x+70*s, 880*s], radius=30*s,
                                 fill=(245, 197, 66, 255))
+    elif kind == "keyboard":  # keyboard keys + অ
+        for row in range(3):
+            for col in range(5):
+                x0=(190+col*135)*s; y0=(300+row*140)*s
+                d.rounded_rectangle([x0,y0,x0+105*s,y0+100*s],radius=18*s,
+                    fill=((32,199,154) if (row+col)%3==0 else (220,230,240))+(255,))
+        d.rounded_rectangle([300*s,730*s,724*s,820*s],radius=24*s,fill=(245,197,66,255))
     else:  # journal lines + check
         for i in range(4):
             y = (300 + i * 140) * s
