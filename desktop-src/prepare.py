@@ -62,6 +62,13 @@ APPS = [
          userAgent="MahadeMediaPlayer/1.0", icon="media",
          category="public.app-category.music",
          linuxCategory="AudioVideo",
+         extraFiles=["media.js"]),    dict(appId="mahade-music-player", dirName="mahade-music-player",
+         bundleName="Mahade Music Player", displayName="মাহাদে মিউজিক প্লেয়ার",
+         dataDirName="MahadeMusicPlayer", src="mahade-music-player-pc",
+         width=1100, height=820, minWidth=760, minHeight=560,
+         userAgent="MahadeMusicPlayer/1.0", icon="music",
+         category="public.app-category.music",
+         linuxCategory="AudioVideo",
          extraFiles=["media.js"]),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
@@ -120,6 +127,15 @@ def draw_icon(kind, size=1024):
                                 radius=20*s,
                                 fill=((32, 199, 154) if i == 0
                                       else (70, 95, 125)) + (255,))
+    elif kind == "music":  # music note on green disc
+        d.ellipse([212*s, 212*s, 812*s, 812*s], fill=(14, 122, 92, 255),
+                  outline=(46, 204, 143, 255), width=int(26*s))
+        d.ellipse([330*s, 620*s, 500*s, 760*s], fill=(255, 255, 255, 255))
+        d.ellipse([560*s, 560*s, 730*s, 700*s], fill=(255, 255, 255, 255))
+        d.rectangle([470*s, 330*s, 510*s, 680*s], fill=(255, 255, 255, 255))
+        d.rectangle([700*s, 270*s, 740*s, 620*s], fill=(255, 255, 255, 255))
+        d.polygon([(470*s, 330*s), (740*s, 270*s), (740*s, 400*s),
+                   (470*s, 460*s)], fill=(245, 197, 66, 255))
     elif kind == "media":  # play button + music note bars
         d.ellipse([212*s, 212*s, 812*s, 812*s], fill=(14, 122, 92, 255),
                   outline=(32, 199, 154, 255), width=int(26*s))

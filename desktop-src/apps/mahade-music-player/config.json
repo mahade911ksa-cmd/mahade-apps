@@ -1,0 +1,11 @@
+{
+  "appId": "mahade-music-player",
+  "displayName": "মাহাদে মিউজিক প্লেয়ার",
+  "dataDirName": "MahadeMusicPlayer",
+  "width": 1100,
+  "height": 820,
+  "minWidth": 760,
+  "minHeight": 560,
+  "userAgent": "MahadeMusicPlayer/1.0",
+  "version": "1.2.7"
+}

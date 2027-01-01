@@ -14,6 +14,7 @@ const APPS = [
   ['mahade-mail', 'Mahade Mail', 'com.mahade.mahademail'],
   ['mahade-office', 'Mahade Office', 'com.mahade.mahadeoffice'],
   ['mahade-media-player', 'Mahade Media Player', 'com.mahade.mahademediaplayer'],
+  ['mahade-music-player', 'Mahade Music Player', 'com.mahade.mahademusicplayer'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';
