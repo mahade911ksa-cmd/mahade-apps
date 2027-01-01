@@ -55,6 +55,14 @@ APPS = [
          extraBuildFiles=["node_modules/pdfjs-dist/build/pdf.min.js",
                           "node_modules/pdfjs-dist/build/pdf.worker.min.js"],
          dependencies={"pdfjs-dist": "3.11.174"}),
+    dict(appId="mahade-media-player", dirName="mahade-media-player",
+         bundleName="Mahade Media Player", displayName="মাহাদে মিডিয়া প্লেয়ার",
+         dataDirName="MahadeMediaPlayer", src="mahade-media-player-pc",
+         width=1280, height=860, minWidth=820, minHeight=560,
+         userAgent="MahadeMediaPlayer/1.0", icon="media",
+         category="public.app-category.music",
+         linuxCategory="AudioVideo",
+         extraFiles=["media.js"]),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -112,6 +120,15 @@ def draw_icon(kind, size=1024):
                                 radius=20*s,
                                 fill=((32, 199, 154) if i == 0
                                       else (70, 95, 125)) + (255,))
+    elif kind == "media":  # play button + music note bars
+        d.ellipse([212*s, 212*s, 812*s, 812*s], fill=(14, 122, 92, 255),
+                  outline=(32, 199, 154, 255), width=int(26*s))
+        d.polygon([(440*s, 360*s), (440*s, 664*s), (700*s, 512*s)],
+                  fill=(255, 255, 255, 255))
+        for i, h in enumerate((90, 150, 90)):
+            x = (300 + i * 170) * s
+            d.rounded_rectangle([x, (880-h)*s, x+70*s, 880*s], radius=30*s,
+                                fill=(245, 197, 66, 255))
     else:  # journal lines + check
         for i in range(4):
             y = (300 + i * 140) * s

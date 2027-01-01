@@ -226,6 +226,13 @@ async function handleCommand(cmd, payload) {
         const r = await office.handleOfficeCommand(win, cmd, payload);
         if (r !== undefined) return r;
       }
+      // মাহাদে মিডিয়া প্লেয়ারের কমান্ড (media.js শুধু ওই অ্যাপেই থাকে)
+      if (cmd.startsWith('media')) {
+        const media = require('./media');
+        media.init(win);
+        const r = await media.handleMediaCommand(cmd, payload);
+        if (r !== undefined) return r;
+      }
       return null;
     }
   }
@@ -456,6 +463,13 @@ app.whenReady().then(() => {
   createWindow();
   setTimeout(() => checkForUpdates(false), 4000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+// Finder/Explorer থেকে মিডিয়া ফাইল খুললে (মিডিয়া প্লেয়ার)
+global.__mediaOpenFiles = [];
+app.on('open-file', (event, filePath) => {
+  event.preventDefault();
+  global.__mediaOpenFiles.push(filePath);
+  if (win) win.webContents.send('native-reply', { id: '__openFiles', ok: true, result: [filePath] });
 });
 app.on('window-all-closed', () => app.quit());
 app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });

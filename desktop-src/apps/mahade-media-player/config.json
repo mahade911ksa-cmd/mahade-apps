@@ -1,0 +1,11 @@
+{
+  "appId": "mahade-media-player",
+  "displayName": "মাহাদে মিডিয়া প্লেয়ার",
+  "dataDirName": "MahadeMediaPlayer",
+  "width": 1280,
+  "height": 860,
+  "minWidth": 820,
+  "minHeight": 560,
+  "userAgent": "MahadeMediaPlayer/1.0",
+  "version": "1.2.6"
+}

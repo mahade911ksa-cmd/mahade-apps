@@ -13,6 +13,7 @@ const APPS = [
   ['forex-watchlist', 'Forex Watchlist', 'com.mahade.forexwatchlist'],
   ['mahade-mail', 'Mahade Mail', 'com.mahade.mahademail'],
   ['mahade-office', 'Mahade Office', 'com.mahade.mahadeoffice'],
+  ['mahade-media-player', 'Mahade Media Player', 'com.mahade.mahademediaplayer'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';
