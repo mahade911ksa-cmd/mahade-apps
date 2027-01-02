@@ -1,7 +1,7 @@
 <!--
   মার্কেট পালস — Pakhi Research (Blogger পেজের HTML ভিউতে বসানোর জন্য)
   Self-contained fragment: inline CSS + JS, কোনো বাইরের ফাইল নেই।
-  সব লেখা সাধারণ HTML টেক্সট, তাই ব্লগের Language (Google Translate) মেনুতে ভাষা বদলালে এটাও বদলাবে।
+  নিজস্ব বাংলা/English টগল আছে (পছন্দ localStorage-এ থাকে; googtrans cookie-তে English থাকলে English-এ শুরু হয়)।
   ডেটা সোর্স (সব ব্রাউজার থেকে CORS-সহ যাচাই করা):
     - Kraken public OHLC (30 মিনিটের ক্যান্ডেল): EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD, USD/CAD, PAXG/USD (গোল্ড প্রক্সি)
     - Frankfurter (ECB রেফারেন্স রেট, দৈনিক): ৮ মেজর কারেন্সির দৈনিক সিরিজ
@@ -26,6 +26,9 @@
 .mp-tf{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .mp-tf button{font-family:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid rgba(2,132,199,.45);background:rgba(255,255,255,.65);color:#075985;cursor:pointer;min-height:40px}
 .mp-tf button.mp-on{background:#0284c7;color:#fff;border-color:#0284c7}
+.mp-lang{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.mp-lang button{font-family:inherit;font-size:15px;font-weight:700;padding:8px 18px;border-radius:999px;border:1px solid rgba(2,132,199,.45);background:rgba(255,255,255,.65);color:#075985;cursor:pointer;min-height:40px}
+.mp-lang button.mp-on{background:#0284c7;color:#fff;border-color:#0284c7}
 .mp-refresh{font-family:inherit;font-size:14px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid rgba(2,132,199,.45);background:rgba(255,255,255,.65);color:#075985;cursor:pointer;min-height:40px;margin-top:10px}
 .mp-up{color:#15803d}.mp-down{color:#dc2626}.mp-flat{color:#64748b}
 .mp-bar-row{display:grid;grid-template-columns:52px 1fr 76px;align-items:center;gap:10px;padding:5px 0;font-size:15px}
@@ -62,9 +65,13 @@ table.mp-board th:first-child{text-align:left}
 
 <div id="mp-wrap">
   <div class="mp-hero">
-    <h2>📈 মার্কেট পালস</h2>
-    <p class="mp-sub">গোল্ড, কারেন্সির শক্তি আর বড় পেয়ারগুলোর চলাচল — এক নজরে</p>
-    <div class="mp-gold-label">গোল্ড (XAU/USD) — স্পট দাম, প্রতি আউন্স</div>
+    <div class="mp-lang" id="mp-lang">
+      <button type="button" data-lang="bn">বাংলা</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+    <h2 id="mp-title">📈 মার্কেট পালস</h2>
+    <p class="mp-sub" id="mp-sub">গোল্ড, কারেন্সির শক্তি আর বড় পেয়ারগুলোর চলাচল — এক নজরে</p>
+    <div class="mp-gold-label" id="mp-gold-label">গোল্ড (XAU/USD) — স্পট দাম, প্রতি আউন্স</div>
     <div class="mp-gold-price" id="mp-gold-price">লোড হচ্ছে…</div>
     <div class="mp-gold-change" id="mp-gold-change"></div>
     <div class="mp-status" id="mp-status">ডেটা লোড হচ্ছে…</div>
@@ -72,43 +79,43 @@ table.mp-board th:first-child{text-align:left}
   </div>
 
   <div class="mp-card">
-    <h3>⏱️ টাইমফ্রেম</h3>
-    <p class="mp-note">যে টাইমফ্রেমের হিসাব আসল ডেটা দিয়ে করা যায়, শুধু সেগুলোর বাটনই দেখানো হয়। বাটনে চাপ দিলে নিচের সব হিসাব সেই সময়ের পরিবর্তন অনুযায়ী বদলে যাবে।</p>
+    <h3 id="mp-h-tf">⏱️ টাইমফ্রেম</h3>
+    <p class="mp-note" id="mp-note-tf">যে টাইমফ্রেমের হিসাব আসল ডেটা দিয়ে করা যায়, শুধু সেগুলোর বাটনই দেখানো হয়। বাটনে চাপ দিলে নিচের সব হিসাব সেই সময়ের পরিবর্তন অনুযায়ী বদলে যাবে।</p>
     <div class="mp-tf" id="mp-tf"><span class="mp-na">লোড হচ্ছে…</span></div>
     <p class="mp-note" id="mp-tf-note"></p>
   </div>
 
   <div class="mp-card">
-    <h3>💪 কারেন্সির শক্তি</h3>
-    <p class="mp-note">৮টি মেজর কারেন্সি একে অপরের বিপরীতে গড়ে কতটা শক্তিশালী বা দুর্বল হয়েছে (<span id="mp-strength-tf">—</span>)। ডানদিকে সবুজ মানে শক্তিশালী, বামদিকে লাল মানে দুর্বল।</p>
+    <h3 id="mp-h-strength">💪 কারেন্সির শক্তি</h3>
+    <p class="mp-note" id="mp-note-strength">৮টি মেজর কারেন্সি একে অপরের বিপরীতে গড়ে কতটা শক্তিশালী বা দুর্বল হয়েছে (<span id="mp-strength-tf">—</span>)। ডানদিকে সবুজ মানে শক্তিশালী, বামদিকে লাল মানে দুর্বল।</p>
     <div id="mp-strength"><span class="mp-na">লোড হচ্ছে…</span></div>
   </div>
 
   <div class="mp-card">
-    <h3>🔥 হিটম্যাপ (৮ × ৮)</h3>
-    <p class="mp-note">সারির কারেন্সি কলামের কারেন্সির বিপরীতে কত শতাংশ বেড়েছে বা কমেছে (<span id="mp-heat-tf">—</span>)। সবুজ মানে সারির কারেন্সি শক্তিশালী, লাল মানে দুর্বল।</p>
+    <h3 id="mp-h-heat">🔥 হিটম্যাপ (৮ × ৮)</h3>
+    <p class="mp-note" id="mp-note-heat">সারির কারেন্সি কলামের কারেন্সির বিপরীতে কত শতাংশ বেড়েছে বা কমেছে (<span id="mp-heat-tf">—</span>)। সবুজ মানে সারির কারেন্সি শক্তিশালী, লাল মানে দুর্বল।</p>
     <div class="mp-scroll" id="mp-heat"><span class="mp-na">লোড হচ্ছে…</span></div>
   </div>
 
   <div class="mp-cols">
     <div class="mp-card">
-      <h3>🚀 টপ গেইনার</h3>
+      <h3 id="mp-h-gainers">🚀 টপ গেইনার</h3>
       <ul class="mp-list" id="mp-gainers"><li><span class="mp-na">লোড হচ্ছে…</span></li></ul>
     </div>
     <div class="mp-card">
-      <h3>📉 টপ লুজার</h3>
+      <h3 id="mp-h-losers">📉 টপ লুজার</h3>
       <ul class="mp-list" id="mp-losers"><li><span class="mp-na">লোড হচ্ছে…</span></li></ul>
     </div>
   </div>
 
   <div class="mp-card">
-    <h3>💹 দামের বোর্ড</h3>
-    <p class="mp-note">সর্বশেষ দাম ও নির্বাচিত টাইমফ্রেমে (<span id="mp-board-tf">—</span>) শতাংশ পরিবর্তন।</p>
+    <h3 id="mp-h-board">💹 দামের বোর্ড</h3>
+    <p class="mp-note" id="mp-note-board">সর্বশেষ দাম ও নির্বাচিত টাইমফ্রেমে (<span id="mp-board-tf">—</span>) শতাংশ পরিবর্তন।</p>
     <div class="mp-scroll" id="mp-board"><span class="mp-na">লোড হচ্ছে…</span></div>
   </div>
 
   <div class="mp-card">
-    <h3>ℹ️ ডেটা কোথা থেকে আসে</h3>
+    <h3 id="mp-h-sources">ℹ️ ডেটা কোথা থেকে আসে</h3>
     <ul class="mp-src" id="mp-sources">
       <li>গোল্ড ও সিলভারের স্পট দাম: gold-api.com</li>
       <li>৩০ মিনিটের ক্যান্ডেল (M30–H12 হিসাব): Kraken-এর পাবলিক ডেটা। গোল্ডের ইন্ট্রাডে পরিবর্তন PAXG/USD দিয়ে হিসাব করা — এটি গোল্ডের প্রক্সি (টোকেন), আসল স্পট নয়।</li>
@@ -134,15 +141,99 @@ var TFS=[
  {id:"H8",label:"H8",type:"intra",bars:16},
  {id:"H12",label:"H12",type:"intra",bars:24},
  {id:"D1",label:"D1",type:"daily",days:1},
- {id:"3D",label:"৩ দিন",type:"daily",days:3},
+ {id:"3D",label:"৩ দিন",labelEn:"3D",type:"daily",days:3},
  {id:"W1",label:"W1",type:"daily",days:7},
  {id:"MN1",label:"MN1",type:"daily",days:30},
- {id:"3M",label:"৩ মাস",type:"daily",days:90}
+ {id:"3M",label:"৩ মাস",labelEn:"3M",labelBn:"৩ মাস",type:"daily",days:90}
 ];
 var KRAKEN_PAIRS={EURUSD:"EUR",GBPUSD:"GBP",USDJPY:"JPY",USDCHF:"CHF",AUDUSD:"AUD",USDCAD:"CAD"};
 var state={tf:null,intraSeries:{},goldProxy:null,nzdIntra:null,oilIntra:null,oilDaily:null,
  frank:null,fxDaily:null,spot:{},boardFx:null,boardFxTime:null,loaded:{},errors:[]};
 window.__mpState=state;
+var LANG="bn";
+try{
+ var saved=localStorage.getItem("mp-lang");
+ if(saved==="bn"||saved==="en")LANG=saved;
+ else{
+  var m=document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+  if(m&&decodeURIComponent(m[1]).indexOf("/en")>-1)LANG="en";
+ }
+}catch(e){}
+var STR={
+ bn:{title:"📈 মার্কেট পালস",sub:"গোল্ড, কারেন্সির শক্তি আর বড় পেয়ারগুলোর চলাচল — এক নজরে",
+  goldLabel:"গোল্ড (XAU/USD) — স্পট দাম, প্রতি আউন্স",refresh:"🔄 আবার লোড করুন",
+  hTf:"⏱️ টাইমফ্রেম",noteTf:"যে টাইমফ্রেমের হিসাব আসল ডেটা দিয়ে করা যায়, শুধু সেগুলোর বাটনই দেখানো হয়। বাটনে চাপ দিলে নিচের সব হিসাব সেই সময়ের পরিবর্তন অনুযায়ী বদলে যাবে।",
+  hStrength:"💪 কারেন্সির শক্তি",noteStrength:function(tf){return "৮টি মেজর কারেন্সি একে অপরের বিপরীতে গড়ে কতটা শক্তিশালী বা দুর্বল হয়েছে ("+tf+")। ডানদিকে সবুজ মানে শক্তিশালী, বামদিকে লাল মানে দুর্বল।";},
+  hHeat:"🔥 হিটম্যাপ (৮ × ৮)",noteHeat:function(tf){return "সারির কারেন্সি কলামের কারেন্সির বিপরীতে কত শতাংশ বেড়েছে বা কমেছে ("+tf+")। সবুজ মানে সারির কারেন্সি শক্তিশালী, লাল মানে দুর্বল।";},
+  hGainers:"🚀 টপ গেইনার",hLosers:"📉 টপ লুজার",hBoard:"💹 দামের বোর্ড",
+  noteBoard:function(tf){return "সর্বশেষ দাম ও নির্বাচিত টাইমফ্রেমে ("+tf+") শতাংশ পরিবর্তন।";},
+  hSources:"ℹ️ ডেটা কোথা থেকে আসে",
+  sources:["গোল্ড ও সিলভারের স্পট দাম: gold-api.com",
+   "৩০ মিনিটের ক্যান্ডেল (M30–H12 হিসাব): Kraken-এর পাবলিক ডেটা। গোল্ডের ইন্ট্রাডে পরিবর্তন PAXG/USD দিয়ে হিসাব করা — এটি গোল্ডের প্রক্সি (টোকেন), আসল স্পট নয়।",
+   "দৈনিক হিসাব (D1–৩ মাস): Frankfurter-এর মাধ্যমে ECB-এর রেফারেন্স রেট; গোল্ড/সিলভারের দৈনিক সিরিজ fxratesapi থেকে।",
+   "NZD/USD-এর ইন্ট্রাডে ও WTI তেলের দাম: Yahoo Finance থেকে CORS প্রক্সি দিয়ে আনা হয় — মাঝে মাঝে পাওয়া নাও যেতে পারে, তখন \u201cডেটা পাওয়া যায়নি\u201d দেখাবে। তেলের দাম WTI ফিউচার্স (CL=F), স্পট নয়।",
+   "সিলভারের ইন্ট্রাডে (M30–H12) পরিবর্তনের নির্ভরযোগ্য ফ্রি সোর্স পাওয়া যায়নি, তাই ওই টাইমফ্রেমে সিলভারের পরিবর্তন দেখানো হয় না; দৈনিক টাইমফ্রেমে দেখানো হয়।",
+   "সপ্তাহান্তে ফরেক্স বাজার বন্ধ থাকে — তখন শেষ সেশনের দামই দেখায়। Kraken-এ সপ্তাহান্তেও অল্প (পাতলা) লেনদেন হয়, তাই সপ্তাহান্তে ইন্ট্রাডে সংখ্যা ব্রোকারের শেষ সেশনের দাম থেকে উল্লেখযোগ্যভাবে আলাদা হতে পারে — সপ্তাহান্তে দৈনিক টাইমফ্রেম (D1–৩ মাস) বেশি নির্ভরযোগ্য।",
+   "এই পেজ শুধু তথ্যের জন্য — এটি কেনা-বেচার পরামর্শ বা সিগন্যাল নয়।"],
+  loading:"লোড হচ্ছে…",loadingData:"ডেটা লোড হচ্ছে…",na:"ডেটা পাওয়া যায়নি",
+  noData:"দুঃখিত, এখন কোনো ডেটা সোর্স থেকেই ডেটা পাওয়া যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+  loadError:"ডেটা লোড করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+  change:"পরিবর্তন",proxyNote:" (PAXG প্রক্সি দিয়ে হিসাব)",
+  weekend:"সাপ্তাহিক ছুটি — ফরেক্স বাজার বন্ধ, শেষ সেশনের দাম দেখানো হচ্ছে।",
+  open:"বাজার খোলা থাকার সময়ের সর্বশেষ ডেটা দেখানো হচ্ছে।",
+  updated:" সর্বশেষ আপডেট: ",missing:" পাওয়া যায়নি: ",saudi:" (সৌদি সময়)",
+  noteNoIntra:"ইন্ট্রাডে (M30–H12) ডেটা এখন পাওয়া যায়নি, তাই ওই বাটনগুলো দেখানো হচ্ছে না।",
+  noteNoDaily:"দৈনিক (D1–৩ মাস) ডেটা এখন পাওয়া যায়নি, তাই ওই বাটনগুলো দেখানো হচ্ছে না।",
+  noteNoNzd:"NZD/USD-এর ইন্ট্রাডে ডেটা পাওয়া যায়নি — NZD-এর ঘরগুলো খালি থাকবে, বাকিদের শক্তি পাওয়া পেয়ার দিয়ে হিসাব করা।",
+  instrument:"ইনস্ট্রুমেন্ট",latestPrice:"সর্বশেষ দাম",
+  gold:"গোল্ড XAU/USD",silver:"সিলভার XAG/USD",oil:"তেল WTI (ফিউচার্স)",
+  tGoldSpot:"গোল্ড স্পট আপডেট: ",tFx:"fxratesapi আপডেট সময়: ",tEcb:"ECB রেফারেন্স রেটের শেষ তারিখ: ",tKraken:"Kraken শেষ 30m ক্যান্ডেল: ",
+  errFxDaily:"fxratesapi দৈনিক",errFxLatest:"fxratesapi সর্বশেষ",errNzd:"NZD/USD ইন্ট্রাডে (Yahoo প্রক্সি)",errOilIntra:"তেল ইন্ট্রাডে (Yahoo প্রক্সি)",errOilDaily:"তেল দৈনিক (Yahoo প্রক্সি)"},
+ en:{title:"📈 Market Pulse",sub:"Gold, currency strength and major-pair moves — at a glance",
+  goldLabel:"Gold (XAU/USD) — spot price, per ounce",refresh:"🔄 Reload",
+  hTf:"⏱️ Timeframe",noteTf:"Only timeframes that can be calculated from real data are shown. Tap a button and every calculation below changes to that period.",
+  hStrength:"💪 Currency strength",noteStrength:function(tf){return "How much each of the 8 major currencies has strengthened or weakened on average against the others ("+tf+"). Green to the right means stronger, red to the left means weaker.";},
+  hHeat:"🔥 Heatmap (8 × 8)",noteHeat:function(tf){return "Percentage change of the row currency against the column currency ("+tf+"). Green means the row currency is stronger, red means weaker.";},
+  hGainers:"🚀 Top gainers",hLosers:"📉 Top losers",hBoard:"💹 Price board",
+  noteBoard:function(tf){return "Latest price and percentage change over the selected timeframe ("+tf+").";},
+  hSources:"ℹ️ Where the data comes from",
+  sources:["Gold and silver spot prices: gold-api.com",
+   "30-minute candles (M30–H12): Kraken public data. Gold's intraday change is calculated from PAXG/USD — a gold proxy token, not spot gold itself.",
+   "Daily calculations (D1–3 months): ECB reference rates via Frankfurter; daily gold/silver series from fxratesapi.",
+   "NZD/USD intraday and WTI oil: fetched from Yahoo Finance through a CORS proxy — sometimes unavailable, in which case \u201cData not available\u201d is shown. Oil is the WTI futures contract (CL=F), not spot.",
+   "No reliable free intraday silver source was found, so silver change is not shown on M30–H12; it is shown on daily timeframes.",
+   "Forex is closed at weekends — the last session's prices are shown. Kraken trades thinly at weekends, so weekend intraday figures can differ noticeably from your broker's last session; daily timeframes (D1–3 months) are more reliable then.",
+   "This page is for information only — it is not trading advice or a signal."],
+  loading:"Loading…",loadingData:"Loading data…",na:"Data not available",
+  noData:"Sorry, no data source returned data right now. Please try again shortly.",
+  loadError:"There was a problem loading data. Please try again.",
+  change:"change",proxyNote:" (calculated via PAXG proxy)",
+  weekend:"Weekend — forex market closed, showing the last session's prices.",
+  open:"Showing the latest data from market hours.",
+  updated:" Last updated: ",missing:" Unavailable: ",saudi:" (Saudi time)",
+  noteNoIntra:"Intraday (M30–H12) data is unavailable right now, so those buttons are hidden.",
+  noteNoDaily:"Daily (D1–3 months) data is unavailable right now, so those buttons are hidden.",
+  noteNoNzd:"NZD/USD intraday data is unavailable — NZD cells will be empty and other strengths use the pairs available.",
+  instrument:"Instrument",latestPrice:"Latest price",
+  gold:"Gold XAU/USD",silver:"Silver XAG/USD",oil:"Oil WTI (futures)",
+  tGoldSpot:"Gold spot updated: ",tFx:"fxratesapi update time: ",tEcb:"Last ECB reference-rate date: ",tKraken:"Kraken last 30m candle: ",
+  errFxDaily:"fxratesapi daily",errFxLatest:"fxratesapi latest",errNzd:"NZD/USD intraday (Yahoo proxy)",errOilIntra:"Oil intraday (Yahoo proxy)",errOilDaily:"Oil daily (Yahoo proxy)"}
+};
+function T(){return STR[LANG];}
+function tfLabel(tf){return LANG==="en"?(tf.labelEn||tf.label):tf.label;}
+function applyStatic(){
+ var t=T();
+ $("mp-title").textContent=t.title;$("mp-sub").textContent=t.sub;
+ $("mp-gold-label").textContent=t.goldLabel;$("mp-refresh").textContent=t.refresh;
+ $("mp-h-tf").textContent=t.hTf;$("mp-note-tf").textContent=t.noteTf;
+ $("mp-h-strength").textContent=t.hStrength;$("mp-h-heat").textContent=t.hHeat;
+ $("mp-h-gainers").textContent=t.hGainers;$("mp-h-losers").textContent=t.hLosers;
+ $("mp-h-board").textContent=t.hBoard;$("mp-h-sources").textContent=t.hSources;
+ $("mp-sources").innerHTML=t.sources.map(function(x){return "<li>"+x+"</li>";}).join("");
+ var btns=$("mp-lang").getElementsByTagName("button");
+ for(var i=0;i<btns.length;i++){btns[i].className=btns[i].getAttribute("data-lang")===LANG?"mp-on":"";}
+}
+
 
 function $(id){return document.getElementById(id);}
 function fmtPct(v){
@@ -156,7 +247,7 @@ function fmtPrice(v,dec){
  return v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
 }
 function riyadhTime(ms){
- try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms))+" (সৌদি সময়)";}
+ try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms))+T().saudi;}
  catch(e){return new Date(ms).toISOString();}
 }
 function fetchJSON(url,timeoutMs,retries){
@@ -177,7 +268,14 @@ function fetchJSON(url,timeoutMs,retries){
 }
 function yahooViaProxy(symbol,interval,range){
  var y="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?interval="+interval+"&range="+range;
- return fetchJSON("https://api.allorigins.win/raw?url="+encodeURIComponent(y),14000,2).then(function(j){
+ var proxies=[
+  function(){return fetchJSON("https://api.allorigins.win/raw?url="+encodeURIComponent(y),9000,1);},
+  function(){return fetchJSON("https://api.allorigins.win/get?url="+encodeURIComponent(y),9000,0).then(function(j){return JSON.parse(j.contents);});},
+  function(){return fetchJSON("https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(y),9000,0);}
+ ];
+ var chain=Promise.reject(new Error("start"));
+ proxies.forEach(function(px){chain=chain.catch(px);});
+ return chain.then(function(j){
   var res=j&&j.chart&&j.chart.result&&j.chart.result[0];
   if(!res||!res.timestamp)throw new Error("bad yahoo");
   var closes=res.indicators.quote[0].close,pts=[];
@@ -217,10 +315,10 @@ function loadAll(){
   var keys=Object.keys(j.rates).sort();
   if(keys.length<30)throw new Error("few days");
   state.fxDaily={keys:keys,rates:j.rates};state.loaded.fxDaily=true;
- }).catch(function(){state.errors.push("fxratesapi দৈনিক");}));
+ }).catch(function(){state.errors.push("errFxDaily");}));
  jobs.push(fetchJSON("https://api.fxratesapi.com/latest?base=USD&currencies=EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU,XAG",15000,1).then(function(j){
   state.boardFx=j.rates;state.boardFxTime=j.timestamp?j.timestamp*1000:null;state.loaded.fxLatest=true;
- }).catch(function(){state.errors.push("fxratesapi সর্বশেষ");}));
+ }).catch(function(){state.errors.push("errFxLatest");}));
 
  // Spot gold/silver
  ["XAU","XAG"].forEach(function(sym){
@@ -232,11 +330,11 @@ function loadAll(){
 
  // NZD intraday + oil via Yahoo/AllOrigins (best-effort)
  proxyJobs.push(yahooViaProxy("NZDUSD=X","30m","5d").then(function(pts){state.nzdIntra=pts;state.loaded.nzd=true;})
-  .catch(function(){state.nzdIntra=null;state.errors.push("NZD/USD ইন্ট্রাডে (Yahoo প্রক্সি)");}));
+  .catch(function(){state.nzdIntra=null;state.errors.push("errNzd");}));
  proxyJobs.push(yahooViaProxy("CL=F","30m","5d").then(function(pts){state.oilIntra=pts;state.loaded.oilIntra=true;})
-  .catch(function(){state.oilIntra=null;state.errors.push("তেল ইন্ট্রাডে (Yahoo প্রক্সি)");}));
+  .catch(function(){state.oilIntra=null;state.errors.push("errOilIntra");}));
  proxyJobs.push(yahooViaProxy("CL=F","1d","6mo").then(function(pts){state.oilDaily=pts;state.loaded.oilDaily=true;})
-  .catch(function(){state.oilDaily=null;state.errors.push("তেল দৈনিক (Yahoo প্রক্সি)");}));
+  .catch(function(){state.oilDaily=null;state.errors.push("errOilDaily");}));
 
  // Core sources render first; slow Yahoo-proxy jobs re-render when they settle,
  // so a hanging proxy never blocks the page.
@@ -340,9 +438,9 @@ function boardRows(ch){
  var oilPrice=state.oilIntra?state.oilIntra[state.oilIntra.length-1].c:
               (state.oilDaily?state.oilDaily[state.oilDaily.length-1].c:null);
  return [
-  {name:"গোল্ড XAU/USD",price:state.spot.XAU?state.spot.XAU.price:null,dec:2,chg:ch.gold===null?null:Math.exp(ch.gold)-1},
-  {name:"সিলভার XAG/USD",price:state.spot.XAG?state.spot.XAG.price:null,dec:3,chg:ch.silver===null?null:Math.exp(ch.silver)-1},
-  {name:"তেল WTI (ফিউচার্স)",price:oilPrice,dec:2,chg:ch.oil===null?null:Math.exp(ch.oil)-1},
+  {name:T().gold,price:state.spot.XAU?state.spot.XAU.price:null,dec:2,chg:ch.gold===null?null:Math.exp(ch.gold)-1},
+  {name:T().silver,price:state.spot.XAG?state.spot.XAG.price:null,dec:3,chg:ch.silver===null?null:Math.exp(ch.silver)-1},
+  {name:T().oil,price:oilPrice,dec:2,chg:ch.oil===null?null:Math.exp(ch.oil)-1},
   {name:"EUR/USD",price:fxPrice("EURUSD"),dec:4,chg:pairChg("EUR","USD")},
   {name:"GBP/USD",price:fxPrice("GBPUSD"),dec:4,chg:pairChg("GBP","USD")},
   {name:"USD/JPY",price:fxPrice("USDJPY"),dec:3,chg:pairChg("USD","JPY")},
@@ -352,14 +450,14 @@ function boardRows(ch){
   {name:"USD/CAD",price:fxPrice("USDCAD"),dec:4,chg:pairChg("USD","CAD")}
  ];
 }
-function naCell(){return '<span class="mp-na">ডেটা পাওয়া যায়নি</span>';}
+function naCell(){return '<span class="mp-na">'+T().na+'</span>';}
 
 function render(){
  var tfs=availableTFs();
  var tfBox=$("mp-tf");
  if(!tfs.length){
   tfBox.innerHTML=naCell();
-  $("mp-status").textContent="দুঃখিত, এখন কোনো ডেটা সোর্স থেকেই ডেটা পাওয়া যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+  $("mp-status").textContent=T().noData;
   $("mp-gold-price").innerHTML=naCell();
   ["mp-strength","mp-heat","mp-board"].forEach(function(id){$(id).innerHTML=naCell();});
   return;
@@ -371,40 +469,41 @@ function render(){
  tfBox.innerHTML="";
  tfs.forEach(function(t){
   var b=document.createElement("button");
-  b.type="button";b.textContent=t.label;b.setAttribute("data-tf",t.id);
+  b.type="button";b.textContent=tfLabel(t);b.setAttribute("data-tf",t.id);
   if(t.id===state.tf)b.className="mp-on";
   b.onclick=function(){state.tf=t.id;render();};
   tfBox.appendChild(b);
  });
  var notes=[];
- if(!intraAvailable())notes.push("ইন্ট্রাডে (M30–H12) ডেটা এখন পাওয়া যায়নি, তাই ওই বাটনগুলো দেখানো হচ্ছে না।");
- if(!dailyAvailable())notes.push("দৈনিক (D1–৩ মাস) ডেটা এখন পাওয়া যায়নি, তাই ওই বাটনগুলো দেখানো হচ্ছে না।");
- if(tf.type==="intra"&&!state.nzdIntra)notes.push("NZD/USD-এর ইন্ট্রাডে ডেটা পাওয়া যায়নি — NZD-এর ঘরগুলো খালি থাকবে, বাকিদের শক্তি পাওয়া পেয়ার দিয়ে হিসাব করা।");
+ if(!intraAvailable())notes.push(T().noteNoIntra);
+ if(!dailyAvailable())notes.push(T().noteNoDaily);
+ if(tf.type==="intra"&&!state.nzdIntra)notes.push(T().noteNoNzd);
  $("mp-tf-note").textContent=notes.join(" ");
 
  var ch=computeChanges(tf);
  var st=strengthOf(ch.r);
- $("mp-strength-tf").textContent=tf.label;
- $("mp-heat-tf").textContent=tf.label;
- $("mp-board-tf").textContent=tf.label;
+ var lbl=tfLabel(tf);
+ $("mp-note-strength").textContent=T().noteStrength(lbl);
+ $("mp-note-heat").textContent=T().noteHeat(lbl);
+ $("mp-note-board").textContent=T().noteBoard(lbl);
 
  // Gold hero
  var gp=state.spot.XAU?state.spot.XAU.price:null;
  $("mp-gold-price").innerHTML=gp?("$"+fmtPrice(gp,2)):naCell();
  var goldChg=ch.gold===null?null:Math.exp(ch.gold)-1;
  var gc=$("mp-gold-change");
- if(goldChg===null){gc.innerHTML=tf.label+": "+naCell();}
+ if(goldChg===null){gc.innerHTML=lbl+": "+naCell();}
  else{
-  gc.innerHTML=tf.label+" পরিবর্তন: "+fmtPct(goldChg)+(tf.type==="intra"?" (PAXG প্রক্সি দিয়ে হিসাব)":"");
+  gc.innerHTML=lbl+" "+T().change+": "+fmtPct(goldChg)+(tf.type==="intra"?T().proxyNote:"");
   gc.className="mp-gold-change "+cls(goldChg);
  }
 
  // Status line
  var utcDay=new Date().getUTCDay(),utcHour=new Date().getUTCHours();
  var weekend=(utcDay===6)||(utcDay===0&&utcHour<21)||(utcDay===5&&utcHour>=21);
- var status=weekend?"সাপ্তাহিক ছুটি — ফরেক্স বাজার বন্ধ, শেষ সেশনের দাম দেখানো হচ্ছে।":"বাজার খোলা থাকার সময়ের সর্বশেষ ডেটা দেখানো হচ্ছে।";
- status+=" সর্বশেষ আপডেট: "+riyadhTime(Date.now())+"।";
- if(state.errors.length)status+=" পাওয়া যায়নি: "+state.errors.join(", ")+"।";
+ var status=weekend?T().weekend:T().open;
+ status+=T().updated+riyadhTime(Date.now())+".";
+ if(state.errors.length)status+=T().missing+state.errors.map(function(e){return T()[e]||e;}).join(", ")+".";
  $("mp-status").textContent=status;
 
  // Strength bars (sorted desc, unavailable last)
@@ -416,7 +515,7 @@ function render(){
  var html="";
  order.forEach(function(c){
   if(st[c]===null){
-   html+='<div class="mp-bar-row"><div class="mp-bar-name">'+c+'</div><div class="mp-na">ডেটা পাওয়া যায়নি</div><div class="mp-bar-val">—</div></div>';
+   html+='<div class="mp-bar-row"><div class="mp-bar-name">'+c+'</div><div class="mp-na">'+T().na+'</div><div class="mp-bar-val">—</div></div>';
    return;
   }
   var w=Math.min(50,Math.abs(st[c])/maxAbs*50);
@@ -454,7 +553,7 @@ function render(){
 
  // Board + gainers/losers
  var rows=boardRows(ch);
- var bh='<table class="mp-table mp-board"><tr><th>ইনস্ট্রুমেন্ট</th><th>সর্বশেষ দাম</th><th>'+tf.label+' পরিবর্তন</th></tr>';
+ var bh='<table class="mp-table mp-board"><tr><th>'+T().instrument+'</th><th>'+T().latestPrice+'</th><th>'+lbl+' '+T().change+'</th></tr>';
  rows.forEach(function(row){
   bh+='<tr><td class="mp-rowhead">'+row.name+"</td><td>"+
    (row.price===null?naCell():fmtPrice(row.price,row.dec))+"</td><td>"+
@@ -475,21 +574,32 @@ function render(){
 
  // Source times
  var times=[];
- if(state.spot.XAU&&state.spot.XAU.time)times.push("গোল্ড স্পট আপডেট: "+riyadhTime(state.spot.XAU.time));
- if(state.boardFxTime)times.push("fxratesapi আপডেট সময়: "+riyadhTime(state.boardFxTime));
- if(state.frank)times.push("ECB রেফারেন্স রেটের শেষ তারিখ: "+state.frank.dates[state.frank.dates.length-1]);
+ if(state.spot.XAU&&state.spot.XAU.time)times.push(T().tGoldSpot+riyadhTime(state.spot.XAU.time));
+ if(state.boardFxTime)times.push(T().tFx+riyadhTime(state.boardFxTime));
+ if(state.frank)times.push(T().tEcb+state.frank.dates[state.frank.dates.length-1]);
  var anyIntra=state.intraSeries.EURUSD||state.intraSeries.GBPUSD;
- if(anyIntra)times.push("Kraken শেষ 30m ক্যান্ডেল: "+riyadhTime(anyIntra[anyIntra.length-1].t));
+ if(anyIntra)times.push(T().tKraken+riyadhTime(anyIntra[anyIntra.length-1].t));
  $("mp-times").textContent=times.join(" · ");
 }
 
 function start(){
- $("mp-status").textContent="ডেটা লোড হচ্ছে…";
+ $("mp-status").textContent=T().loadingData;
  loadAll().then(render).catch(function(){
-  $("mp-status").textContent="ডেটা লোড করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+  $("mp-status").textContent=T().loadError;
  });
 }
 $("mp-refresh").onclick=start;
+(function(){
+ var btns=$("mp-lang").getElementsByTagName("button");
+ for(var i=0;i<btns.length;i++){
+  btns[i].onclick=function(){
+   LANG=this.getAttribute("data-lang");
+   try{localStorage.setItem("mp-lang",LANG);}catch(e){}
+   applyStatic();render();
+  };
+ }
+})();
+applyStatic();
 start();
 setInterval(start,5*60*1000);
 })();
