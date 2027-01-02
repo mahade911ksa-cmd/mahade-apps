@@ -1,0 +1,11 @@
+{
+  "appId": "gold-trader",
+  "displayName": "গোল্ড ট্রেডার সিস্টেম",
+  "dataDirName": "GoldTraderSystem",
+  "width": 1280,
+  "height": 920,
+  "minWidth": 900,
+  "minHeight": 620,
+  "userAgent": "GoldTraderSystem/1.0",
+  "version": "1.3.4"
+}

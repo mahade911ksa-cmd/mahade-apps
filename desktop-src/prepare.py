@@ -91,6 +91,12 @@ APPS = [
          width=1280, height=900, minWidth=900, minHeight=620,
          userAgent="MarketPulse/1.0", icon="pulse",
          extraFiles=["pulse.js"]),
+    dict(appId="gold-trader", dirName="gold-trader",
+         bundleName="Gold Trader System", displayName="গোল্ড ট্রেডার সিস্টেম",
+         dataDirName="GoldTraderSystem", src="gold-trader-pc",
+         width=1280, height=920, minWidth=900, minHeight=620,
+         userAgent="GoldTraderSystem/1.0", icon="gold",
+         extraFiles=["gold.js"]),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -181,6 +187,16 @@ def draw_icon(kind, size=1024):
         for x, y in (pts[2], pts[3]):
             r = 36 * s
             d.ellipse([x - r, y - r, x + r, y + r], fill=(32, 199, 154, 255))
+    elif kind == "gold":  # gold bars + rising line
+        for i, h in enumerate((260, 380, 320)):
+            x = (240 + i * 200) * s
+            d.rounded_rectangle([x, (820-h)*s, x+150*s, 820*s], radius=20*s,
+                                fill=(245, 197, 66, 255))
+            d.rectangle([x, (820-h)*s, x+150*s, (860-h)*s],
+                        fill=(184, 134, 11, 255))
+        pts = [(200, 420), (420, 320), (600, 380), (830, 200)]
+        pts = [(x * s, y * s) for x, y in pts]
+        d.line(pts, fill=(46, 204, 143, 255), width=int(40 * s), joint="curve")
     elif kind == "download":  # down arrow into tray
         d.rectangle([442*s,190*s,582*s,560*s],fill=(32,199,154,255))
         d.polygon([(300*s,520*s),(724*s,520*s),(512*s,760*s)],fill=(32,199,154,255))

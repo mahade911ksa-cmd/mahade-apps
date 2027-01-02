@@ -240,6 +240,12 @@ async function handleCommand(cmd, payload) {
         const r = await pulse.handlePulseCommand(cmd, payload);
         if (r !== undefined) return r;
       }
+      // গোল্ড ট্রেডার সিস্টেমের কমান্ড (gold.js শুধু ওই অ্যাপেই থাকে)
+      if (cmd.startsWith('gold')) {
+        const gold = require('./gold');
+        const r = await gold.handleGoldCommand(cmd, payload);
+        if (r !== undefined) return r;
+      }
       // ভিডিও ডাউনলোডারের কমান্ড (downloader.js শুধু ওই অ্যাপেই থাকে)
       if (cmd.startsWith('dl')) {
         const dl = require('./downloader');

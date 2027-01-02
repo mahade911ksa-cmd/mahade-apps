@@ -18,6 +18,7 @@ const APPS = [
   ['bangla-keyboard', 'Bangla Keyboard', 'com.mahade.banglakeyboard'],
   ['video-downloader', 'Video Downloader', 'com.mahade.videodownloader'],
   ['market-pulse', 'Market Pulse', 'com.mahade.marketpulse'],
+  ['gold-trader', 'Gold Trader System', 'com.mahade.goldtrader'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';

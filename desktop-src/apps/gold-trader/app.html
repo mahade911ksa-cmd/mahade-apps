@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>গোল্ড ট্রেডার সিস্টেম</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Noto Sans Bengali','Segoe UI',sans-serif;
+ background:linear-gradient(#0A1220,#05080D);color:#E8EEF4;min-height:100vh}
+#topBar{height:42px;display:flex;align-items:center;gap:8px;padding:0 10px;
+ background:linear-gradient(#131E2C,#0A1018);border-bottom:1px solid #8A6D1F;
+ position:sticky;top:0;z-index:10}
+#accent{width:4px;height:22px;border-radius:2px;flex:0 0 4px;
+ background:linear-gradient(#FFD54F,#B8860B)}
+#title{font-size:18px;font-weight:700;flex:1;white-space:nowrap}
+#status{font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap;
+ background:#2A3A4D;color:#B9C9D8}
+#menuBtn{width:40px;background:none;border:none;color:#E8EEF4;font-size:22px;cursor:pointer}
+#menu{position:absolute;top:44px;right:6px;background:#111A26;border:1px solid #2A3A4D;
+ border-radius:10px;padding:6px;display:none;z-index:20;min-width:230px;
+ box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#menu button{display:block;width:100%;text-align:left;background:none;border:none;
+ color:#E8EEF4;font-size:14px;padding:9px 12px;border-radius:7px;cursor:pointer}
+#menu button:hover{background:#1B2A3D}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(#101A28,#0A111A);border:1px solid #1E2A3D;
+ border-radius:14px;padding:14px;min-width:0}
+.card h2{font-size:15px;margin-bottom:10px;color:#F2B705}
+.wide{grid-column:1/-1}
+#goldPrice{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:52px;
+ font-weight:800;color:#F2B705;line-height:1.1}
+.sub{color:#8FA3B5;font-size:12px;margin-top:6px;line-height:1.6}
+#chart{width:100%;height:340px;display:block;background:#070C13;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 8px;border-bottom:1px solid #1E2A3D;text-align:left}
+.pos{color:#2ECC71;font-weight:700}.neg{color:#FF5C5C;font-weight:700}
+.badge{display:inline-block;padding:2px 10px;border-radius:7px;color:#fff;
+ font-weight:700;font-size:13px}
+label{font-size:13px;color:#B9C9D8;display:block;margin:8px 0 3px}
+input,select{width:100%;background:#0D1622;color:#E8EEF4;border:1px solid #2A3C55;
+ border-radius:8px;padding:8px 10px;font-size:15px;
+ font-family:ui-monospace,Menlo,Consolas,monospace}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{background:#0E7A3D;border:1px solid #20C79A;color:#fff;border-radius:8px;
+ padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.alt{background:#14273d;border-color:#2A3C55;color:#E8EEF4}
+.btn:disabled{opacity:.5;cursor:default}
+.rule{display:flex;justify-content:space-between;padding:6px 0;
+ border-bottom:1px solid #1E2A3D;font-size:14px}
+.pass{color:#2ECC71;font-weight:800}.block{color:#FF5C5C;font-weight:800}
+#verdict{font-size:20px;font-weight:800;text-align:center;padding:10px;
+ border-radius:10px;margin-top:10px;background:#14273d}
+.bar{height:22px;border-radius:6px;overflow:hidden;display:flex;margin:8px 0;
+ font-size:12px;font-weight:700;color:#fff}
+.bar div{display:flex;align-items:center;justify-content:center;min-width:0;
+ overflow:hidden;white-space:nowrap}
+.warn{background:#3A2A10;border:1px solid #B8860B;border-radius:10px;
+ padding:10px 12px;font-size:14px;line-height:1.6}
+.del{background:none;border:none;color:#FF5C5C;cursor:pointer;font-size:15px}
+</style></head><body>
+<div id="topBar"><div id="accent"></div><div id="title">🥇 গোল্ড ট্রেডার সিস্টেম</div>
+<span id="status">…</span><button id="menuBtn">⋮</button></div>
+<div id="menu">
+<button id="mRefresh">🔄 আবার লোড করো</button>
+<button id="mLang">🌐 English</button>
+<button id="mUpdate">⬆️ আপডেট দেখো / Check for updates</button>
+<button id="mAbout">ℹ️ About</button>
+</div>
+<main>
+<section class="card wide">
+<div id="goldPrice">—</div>
+<div class="sub" id="goldSub"></div>
+<canvas id="chart"></canvas>
+<div class="sub" id="chartNote"></div>
+</section>
+
+<section class="card"><h2 id="hScanner">🔍 সেটআপ স্ক্যানার</h2>
+<div id="scanner"></div><div class="sub" id="scannerNote"></div></section>
+
+<section class="card"><h2 id="hPlanner">🎯 এন্ট্রি-এক্সিট প্ল্যানার</h2>
+<div class="row">
+<div><label id="lDir">দিক</label><select id="dir">
+<option value="long">Long (উপরে)</option><option value="short">Short (নিচে)</option>
+</select></div>
+<div><label id="lEntry">এন্ট্রি দাম</label><input id="entry" type="number" step="0.01"></div>
+<div><label id="lStop">স্টপ-লস</label><input id="stop" type="number" step="0.01"></div>
+</div>
+<div class="row2">
+<div><label id="lTarget">টার্গেট</label><input id="target" type="number" step="0.01"></div>
+<div><label id="lBalance">ব্যালান্স ($)</label><input id="balance" type="number" step="1" value="100"></div>
+</div>
+<button class="btn alt" id="btnAuto"></button>
+<button class="btn alt" id="btnPlan"></button>
+<div id="planOut" style="margin-top:10px"></div>
+</section>
+
+<section class="card"><h2 id="hRisk">🛡️ রিস্ক চেকার ($100 ডেমোর নিয়ম)</h2>
+<div id="rules"></div><div id="verdict">—</div>
+<div class="sub" id="riskNote"></div></section>
+
+<section class="card"><h2 id="hTM">⏳ Time Machine</h2>
+<div class="sub" id="tmNote"></div>
+<button class="btn" id="btnTM"></button>
+<div id="tmOut" style="margin-top:10px"></div></section>
+
+<section class="card"><h2 id="hNews">📰 বড় US নিউজ সতর্কতা</h2>
+<div id="news"></div></section>
+
+<section class="card wide"><h2 id="hLog">📒 ট্রেড লগ</h2>
+<div class="row">
+<div><label id="lLogPL">ফলাফল P/L ($)</label><input id="logPL" type="number" step="0.01" value="0"></div>
+<div><label id="lLogNote">নোট</label><input id="logNote" type="text"></div>
+<div><button class="btn" id="btnLog"></button></div>
+</div>
+<div id="logOut" style="margin-top:10px"></div>
+<div class="sub" id="logSum"></div></section>
+</main>
+<div class="sub" style="padding:0 14px 16px" id="footNote"></div>
+
+<script>
+// ---- native bridge (অন্য ডেস্কটপ অ্যাপের মতোই) ----
+const pending={};let seq=0;
+window.__nativeReply=msg=>{const p=pending[msg.id];if(!p)return;delete pending[msg.id];
+ msg.ok?p.resolve(msg.result):p.reject(new Error(msg.result||"native error"));};
+function native(cmd,payload){return new Promise((resolve,reject)=>{
+ const id=++seq;pending[id]={resolve,reject};
+ try{window.chrome.webview.postMessage({id,cmd,payload:payload||{}});}
+ catch(e){delete pending[id];reject(e);}
+ setTimeout(()=>{if(pending[id]){delete pending[id];reject(new Error("timeout"));}},60000);
+});}
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n==null||!isFinite(n)?"—":Number(n).toLocaleString("en-US",
+ {minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=n=>(n>0?"+":"")+fmt(n);
+
+// ---- ভাষা ----
+let lang=localStorage.getItem("gt-lang")||"bn";
+const T={
+ bn:{title:"🥇 গোল্ড ট্রেডার সিস্টেম",refresh:"🔄 আবার লোড করো",langBtn:"🌐 English",
+  loading:"লোড হচ্ছে…",closed:"বাজার বন্ধ — শেষ দাম",open:"বাজার খোলা",
+  noData:"ডেটা পাওয়া যায়নি। ইন্টারনেট দেখে আবার লোড করো।",
+  src:"ডেটা: COMEX গোল্ড ফিউচার্স GC=F (Yahoo Finance)। XM স্পট দাম থেকে সামান্য পার্থক্য থাকতে পারে।",
+  lastAt:"শেষ ডেটা",saudi:"সৌদি সময়",
+  chartNote:"সবুজ লাইন = সাপোর্ট, লাল লাইন = রেজিস্ট্যান্স, নীল = এন্ট্রি, কমলা = স্টপ, সবুজ ড্যাশ = টার্গেট। শেষ ~৫ দিনের 30-মিনিট ক্যান্ডেল।",
+  scanner:"🔍 সেটআপ স্ক্যানার",planner:"🎯 এন্ট্রি-এক্সিট প্ল্যানার",
+  risk:"🛡️ রিস্ক চেকার ($100 ডেমোর নিয়ম)",tm:"⏳ Time Machine",
+  news:"📰 বড় US নিউজ সতর্কতা",log:"📒 ট্রেড লগ",
+  dir:"দিক",entry:"এন্ট্রি দাম",stop:"স্টপ-লস",target:"টার্গেট",balance:"ব্যালান্স ($)",
+  auto:"স্ক্যানার থেকে প্ল্যান বসাও",plan12:"টার্গেট 1:2 করে দাও",
+  trendH4:"H4 ট্রেন্ড",trendD1:"D1 ট্রেন্ড",up:"ঊর্ধ্বমুখী",down:"নিম্নমুখী",side:"পাশাপাশি",
+  support:"সাপোর্ট",resistance:"রেজিস্ট্যান্স",pullback:"পুলব্যাকের অবস্থা",
+  setup:"সেটআপের অবস্থা",wait:"অপেক্ষা",ready:"শর্ত মিলেছে — সিদ্ধান্ত তোমার",cancel:"বাতিলের দিকে",
+  scannerNote:"শর্তভিত্তিক তথ্য মাত্র — এটা কেনা/বেচার নির্দেশ নয়। ট্রেন্ড EMA50/EMA200 দিয়ে, লেভেল সাম্প্রতিক সুইং থেকে।",
+  distStop:"স্টপের দূরত্ব",distTarget:"টার্গেটের দূরত্ব",rr:"রিওয়ার্ড : রিস্ক",
+  riskUsd:"রিস্ক (0.01 lot)",winUsd:"টার্গেটে লাভ (0.01 lot)",
+  rRisk:"রিস্ক ≤ $3",rRR:"রিওয়ার্ড:রিস্ক ≥ 1:2",rDay:"আজকে ট্রেড < 1 (লগ অনুযায়ী)",
+  rWeek:"সাপ্তাহিক লস < $6 (লগ অনুযায়ী)",rBal:"ব্যালান্স ≥ $70",rNews:"বড় নিউজের 30 মিনিটের বাইরে",
+  pass:"PASS ✓",block:"BLOCK ✕",
+  verdictPass:"সব নিয়ম PASS — তবু সিদ্ধান্ত তোমার, লাভের কোনো প্রতিশ্রুতি নেই।",
+  verdictBlock:"BLOCK — নিয়ম ভাঙছে, এই প্ল্যানে ট্রেড নয়।",
+  riskNote:"0.01 lot মানে 1 আউন্স; গোল্ড $1 নড়লে লাভ/লস $1। লগে আজকের ট্রেড ও সপ্তাহের লস হিসাব হয়।",
+  tmNote:"গত ~60 দিনের 30-মিনিট বার থেকে: (১) একই দূরত্বের স্টপ/টার্গেট আগের দিনগুলোতে কেমন করেছিল, (২) 10,000 বার সিমুলেশন। এটা সিমুলেশন, ভবিষ্যৎবাণী নয়।",
+  tmRun:"Time Machine চালাও",tmHist:"ঐতিহাসিক পরীক্ষা",tmSim:"সিমুলেশন (10,000 বার)",
+  tmTarget:"টার্গেট আগে",tmStop:"স্টপ আগে",tmNone:"কোনোটাই নয় (24 ঘণ্টায়)",
+  tmNeed:"আগে এন্ট্রি, স্টপ ও টার্গেট বসাও।",
+  newsNone:"এই সপ্তাহে সামনে বড় US নিউজ নেই (ForexFactory)।",
+  newsFail:"নিউজের ডেটা পাওয়া যায়নি — নিজে ক্যালেন্ডার দেখে নাও।",
+  newsWarn:"⚠️ বড় নিউজের 30 মিনিটের মধ্যে আছো — নিয়ম অনুযায়ী এখন ট্রেড নয়।",
+  logPL:"ফলাফল P/L ($)",logNote:"নোট",logAdd:"লগে যোগ করো",
+  logEmpty:"লগ খালি। প্ল্যান করে ট্রেড নিলে এখানে ফলাফল লিখে রাখো।",
+  logToday:"আজকের ট্রেড",logWeek:"এই সপ্তাহের মোট",
+  foot:"কোনো অর্ডার পাঠানো হয় না, ব্রোকার লগইন নেই। এটা সিদ্ধান্তে সাহায্যের যন্ত্র মাত্র — লাভের প্রতিশ্রুতি নয়, বেশিরভাগ ডে-ট্রেডার টাকা হারায়।"},
+ en:{title:"🥇 Gold Trader System",refresh:"🔄 Reload",langBtn:"🌐 বাংলা",
+  loading:"Loading…",closed:"Market closed — last price",open:"Market open",
+  noData:"Data not available. Check internet and reload.",
+  src:"Data: COMEX gold futures GC=F (Yahoo Finance). May differ slightly from XM spot.",
+  lastAt:"Last data",saudi:"Saudi time",
+  chartNote:"Green line = support, red = resistance, blue = entry, orange = stop, green dash = target. Last ~5 days of 30-minute candles.",
+  scanner:"🔍 Setup Scanner",planner:"🎯 Entry-Exit Planner",
+  risk:"🛡️ Risk Checker ($100 demo rules)",tm:"⏳ Time Machine",
+  news:"📰 Major US News Warning",log:"📒 Trade Log",
+  dir:"Direction",entry:"Entry price",stop:"Stop-loss",target:"Target",balance:"Balance ($)",
+  auto:"Fill plan from scanner",plan12:"Set target at 1:2",
+  trendH4:"H4 trend",trendD1:"D1 trend",up:"Uptrend",down:"Downtrend",side:"Sideways",
+  support:"Support",resistance:"Resistance",pullback:"Pullback state",
+  setup:"Setup state",wait:"Wait",ready:"Conditions met — your decision",cancel:"Invalidating",
+  scannerNote:"Conditional information only — not a buy/sell instruction. Trend from EMA50/EMA200, levels from recent swings.",
+  distStop:"Stop distance",distTarget:"Target distance",rr:"Reward : Risk",
+  riskUsd:"Risk (0.01 lot)",winUsd:"Profit at target (0.01 lot)",
+  rRisk:"Risk ≤ $3",rRR:"Reward:risk ≥ 1:2",rDay:"Trades today < 1 (per log)",
+  rWeek:"Weekly loss < $6 (per log)",rBal:"Balance ≥ $70",rNews:"Outside 30 min of major news",
+  pass:"PASS ✓",block:"BLOCK ✕",
+  verdictPass:"All rules PASS — still your decision, no profit promise.",
+  verdictBlock:"BLOCK — a rule is broken, no trade on this plan.",
+  riskNote:"0.01 lot = 1 ounce; a $1 gold move = $1 profit/loss. Log counts today's trades and weekly loss.",
+  tmNote:"From ~60 days of 30-minute bars: (1) how the same stop/target distances did on past days, (2) 10,000 simulations. Simulation, not a prediction.",
+  tmRun:"Run Time Machine",tmHist:"Historical test",tmSim:"Simulation (10,000 runs)",
+  tmTarget:"Target first",tmStop:"Stop first",tmNone:"Neither (in 24h)",
+  tmNeed:"Set entry, stop and target first.",
+  newsNone:"No major US news ahead this week (ForexFactory).",
+  newsFail:"News data not available — check a calendar yourself.",
+  newsWarn:"⚠️ Within 30 minutes of major news — per the rules, no trade now.",
+  logPL:"Result P/L ($)",logNote:"Note",logAdd:"Add to log",
+  logEmpty:"Log is empty. After a planned trade, record the result here.",
+  logToday:"Trades today",logWeek:"This week total",
+  foot:"No orders are placed, no broker login. Decision aid only — no profit promise; most day traders lose money."}
+};
+const t=()=>T[lang];
+
+// ---- অবস্থা ----
+let data=null,newsEvents=null,levels={support:null,resistance:null};
+let log=JSON.parse(localStorage.getItem("gt-log")||"[]");
+const saved=JSON.parse(localStorage.getItem("gt-settings")||"{}");
+if(saved.balance)$("balance").value=saved.balance;
+if(saved.lang){lang=saved.lang;}
+
+function ema(vals,n){const k=2/(n+1);let e=vals[0];for(const v of vals)e=v*k+e*(1-k);return e;}
+function aggregate(bars,per){const out=[];for(let i=0;i<bars.length;i+=per){
+ const g=bars.slice(i,i+per);if(!g.length)continue;
+ out.push([g[0][0],g[0][1],Math.max(...g.map(b=>b[2])),
+  Math.min(...g.map(b=>b[3])),g[g.length-1][4]]);}return out;}
+function trendOf(closes){if(closes.length<60)return"side";
+ const e50=ema(closes.slice(-120),50),e200=ema(closes,Math.min(200,closes.length));
+ const p=closes[closes.length-1];
+ if(p>e50&&e50>e200)return"up";if(p<e50&&e50<e200)return"down";return"side";}
+function swingLevels(bars){const recent=bars.slice(-240); // শেষ ~৫ দিন (30m)
+ const price=recent[recent.length-1][4];
+ let sup=null,res=null;
+ for(let i=3;i<recent.length-3;i++){
+  const h=recent[i][2],l=recent[i][3];
+  const isHigh=[1,2,3].every(d=>h>=recent[i-d][2]&&h>=recent[i+d][2]);
+  const isLow=[1,2,3].every(d=>l<=recent[i-d][3]&&l<=recent[i+d][3]);
+  if(isHigh&&h>price&&(res==null||h<res))res=h;
+  if(isLow&&l<price&&(sup==null||l>sup))sup=l;}
+ if(sup==null)sup=Math.min(...recent.map(b=>b[3]));
+ if(res==null)res=Math.max(...recent.map(b=>b[2]));
+ return{support:sup,resistance:res};}
+
+function plan(){return{dir:$("dir").value,entry:parseFloat($("entry").value),
+ stop:parseFloat($("stop").value),target:parseFloat($("target").value),
+ balance:parseFloat($("balance").value)||0};}
+function planCalc(p){const sd=Math.abs(p.entry-p.stop),td=Math.abs(p.target-p.entry);
+ return{sd,td,rr:sd>0?td/sd:0,risk:sd,win:td};} // 0.01 lot = 1 oz
+
+function weekStart(){const d=new Date();const day=(d.getDay()+6)%7;
+ d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.getTime();}
+function todayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function newsBlock(){if(!newsEvents)return false;const now=Date.now();
+ return newsEvents.some(e=>Math.abs(e.time-now)<=30*60*1000);}
+
+function renderStatic(){const x=t();
+ $("title").textContent=x.title;$("mRefresh").textContent=x.refresh;
+ $("mLang").textContent=x.langBtn;$("hScanner").textContent=x.scanner;
+ $("hPlanner").textContent=x.planner;$("hRisk").textContent=x.risk;
+ $("hTM").textContent=x.tm;$("hNews").textContent=x.news;$("hLog").textContent=x.log;
+ $("lDir").textContent=x.dir;$("lEntry").textContent=x.entry;
+ $("lStop").textContent=x.stop;$("lTarget").textContent=x.target;
+ $("lBalance").textContent=x.balance;$("btnAuto").textContent=x.auto;
+ $("btnPlan").textContent=x.plan12;$("chartNote").textContent=x.chartNote;
+ $("scannerNote").textContent=x.scannerNote;$("riskNote").textContent=x.riskNote;
+ $("tmNote").textContent=x.tmNote;$("btnTM").textContent=x.tmRun;
+ $("lLogPL").textContent=x.logPL;$("lLogNote").textContent=x.logNote;
+ $("btnLog").textContent=x.logAdd;$("footNote").textContent=x.foot;
+ document.documentElement.lang=lang==="bn"?"bn":"en";}
+
+function drawChart(){const cv=$("chart");if(!data)return;
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext("2d");c.scale(dpr,dpr);
+ const bars=data.bars30.slice(-240);const p=plan();
+ let hi=Math.max(...bars.map(b=>b[2])),lo=Math.min(...bars.map(b=>b[3]));
+ for(const v of[levels.support,levels.resistance,p.entry,p.stop,p.target])
+  if(isFinite(v)){hi=Math.max(hi,v);lo=Math.min(lo,v);}
+ const pad=(hi-lo)*0.06||1;hi+=pad;lo-=pad;
+ const Y=v=>H-(v-lo)/(hi-lo)*H,step=W/bars.length,bw=Math.max(1,step*0.65);
+ bars.forEach((b,i)=>{const x=i*step+step/2,up=b[4]>=b[1];
+  c.strokeStyle=c.fillStyle=up?"#2ECC71":"#FF5C5C";c.lineWidth=1;
+  c.beginPath();c.moveTo(x,Y(b[2]));c.lineTo(x,Y(b[3]));c.stroke();
+  const y1=Y(Math.max(b[1],b[4])),y2=Y(Math.min(b[1],b[4]));
+  c.fillRect(x-bw/2,y1,bw,Math.max(1,y2-y1));});
+ const line=(v,color,label,dash)=>{if(!isFinite(v))return;
+  c.strokeStyle=color;c.lineWidth=1.6;c.setLineDash(dash||[]);
+  c.beginPath();c.moveTo(0,Y(v));c.lineTo(W,Y(v));c.stroke();c.setLineDash([]);
+  c.fillStyle=color;c.font="bold 12px sans-serif";
+  c.fillText(label+" "+fmt(v),8,Y(v)-4);};
+ line(levels.support,"#2ECC71",t().support);
+ line(levels.resistance,"#FF5C5C",t().resistance);
+ line(p.entry,"#4FC3F7",t().entry);line(p.stop,"#FF9800",t().stop);
+ line(p.target,"#69F0AE",t().target,[6,4]);}
+
+function renderScanner(){if(!data)return;const x=t();
+ const h4=aggregate(data.bars30,8).map(b=>b[4]);
+ const d1=(data.daily.length?data.daily:aggregate(data.bars30,48)).map(b=>b[4]);
+ const th=trendOf(h4),td=trendOf(d1),price=data.price;
+ levels=swingLevels(data.bars30);
+ const range=levels.resistance-levels.support;
+ const pos=range>0?(price-levels.support)/range:0.5;
+ let pull,setup;
+ if(th==="up"&&td!=="down"){pull=pos<0.4?x.ready:x.wait;
+  setup=pos<0.4?x.ready:x.wait;}
+ else if(th==="down"&&td!=="up"){pull=pos>0.6?x.ready:x.wait;
+  setup=pos>0.6?x.ready:x.wait;}
+ else{pull=x.wait;setup=th!==td?x.cancel:x.wait;}
+ const badge=v=>`<span class="badge" style="background:${
+  v==="up"?"#0E7A3D":v==="down"?"#B71C1C":"#546E7A"}">${x[v]}</span>`;
+ $("scanner").innerHTML=`<table>
+ <tr><td>${x.trendH4}</td><td>${badge(th)}</td></tr>
+ <tr><td>${x.trendD1}</td><td>${badge(td)}</td></tr>
+ <tr><td>${x.support}</td><td class="pos">${fmt(levels.support)}</td></tr>
+ <tr><td>${x.resistance}</td><td class="neg">${fmt(levels.resistance)}</td></tr>
+ <tr><td>${x.pullback}</td><td>${pull}</td></tr>
+ <tr><td>${x.setup}</td><td><b>${setup}</b></td></tr></table>`;
+ return{th,td};}
+
+function renderPlanRisk(){const x=t(),p=plan(),c=planCalc(p);
+ const ok=[p.entry,p.stop,p.target].every(isFinite);
+ $("planOut").innerHTML=ok?`<table>
+  <tr><td>${x.distStop}</td><td>$${fmt(c.sd)}</td></tr>
+  <tr><td>${x.distTarget}</td><td>$${fmt(c.td)}</td></tr>
+  <tr><td>${x.rr}</td><td>1 : ${fmt(c.rr)}</td></tr>
+  <tr><td>${x.riskUsd}</td><td class="${c.risk<=3?"pos":"neg"}">$${fmt(c.risk)}</td></tr>
+  <tr><td>${x.winUsd}</td><td class="pos">$${fmt(c.win)}</td></tr></table>`:"";
+ const today=log.filter(e=>e.time>=todayStart()).length;
+ const weekPL=log.filter(e=>e.time>=weekStart())
+  .reduce((s,e)=>s+(e.pl||0),0);
+ const rules=[
+  [x.rRisk,ok&&c.risk<=3&&c.risk>0],[x.rRR,ok&&c.rr>=2],
+  [x.rDay,today<1],[x.rWeek,weekPL>-6],[x.rBal,p.balance>=70],
+  [x.rNews,!newsBlock()]];
+ $("rules").innerHTML=rules.map(([label,pass])=>
+  `<div class="rule"><span>${label}</span>
+   <span class="${pass?"pass":"block"}">${pass?x.pass:x.block}</span></div>`).join("");
+ const all=rules.every(r=>r[1]);
+ $("verdict").textContent=all?x.verdictPass:x.verdictBlock;
+ $("verdict").style.background=all?"#0E3D24":"#3D1414";
+ drawChart();}
+
+function renderNews(){const x=t();
+ if(newsEvents==null){$("news").innerHTML=`<div class="warn">${x.newsFail}</div>`;return;}
+ const now=Date.now(),up=newsEvents.filter(e=>e.time>now-30*60*1000);
+ const fmtT=ms=>new Date(ms).toLocaleString(lang==="bn"?"bn-BD":"en-GB",
+  {timeZone:"Asia/Riyadh",weekday:"short",day:"numeric",month:"short",
+   hour:"2-digit",minute:"2-digit"});
+ let html=newsBlock()?`<div class="warn">${x.newsWarn}</div>`:"";
+ html+=up.length?`<table>${up.slice(0,6).map(e=>
+  `<tr><td>${e.title}</td><td>${fmtT(e.time)} (${x.saudi})</td></tr>`).join("")}</table>`
+  :`<div class="sub">${x.newsNone}</div>`;
+ $("news").innerHTML=html;}
+
+function renderLog(){const x=t();
+ const today=log.filter(e=>e.time>=todayStart()).length;
+ const weekPL=log.filter(e=>e.time>=weekStart()).reduce((s,e)=>s+(e.pl||0),0);
+ $("logOut").innerHTML=log.length?`<table>${[...log].reverse().slice(0,20).map(e=>{
+  const i=log.indexOf(e);
+  return`<tr><td>${new Date(e.time).toLocaleString(lang==="bn"?"bn-BD":"en-GB",
+   {timeZone:"Asia/Riyadh",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td>
+  <td>${e.dir==="long"?"Long":"Short"} ${fmt(e.entry)} → ${fmt(e.target)}</td>
+  <td class="${e.pl>=0?"pos":"neg"}">$${sgn(e.pl)}</td><td>${e.note||""}</td>
+  <td><button class="del" data-i="${i}">✕</button></td></tr>`;}).join("")}</table>`
+  :`<div class="sub">${x.logEmpty}</div>`;
+ document.querySelectorAll(".del").forEach(b=>b.onclick=()=>{
+  log.splice(+b.dataset.i,1);saveLog();renderLog();renderPlanRisk();});
+ $("logSum").textContent=`${x.logToday}: ${today} · ${x.logWeek}: $${sgn(weekPL)}`;}
+function saveLog(){localStorage.setItem("gt-log",JSON.stringify(log));}
+function saveSettings(){localStorage.setItem("gt-settings",
+ JSON.stringify({balance:$("balance").value,lang}));}
+
+function runTM(){const x=t(),p=plan(),c=planCalc(p);
+ if(![p.entry,p.stop,p.target].every(isFinite)||!data){
+  $("tmOut").innerHTML=`<div class="warn">${x.tmNeed}</div>`;return;}
+ const bars=data.bars30,HORIZON=48; // 24 ঘণ্টা
+ const sOff=c.sd,tOff=c.td,dir=p.dir==="long"?1:-1;
+ // ঐতিহাসিক: প্রতিটা অতীত বার থেকে একই দূরত্বে স্টপ/টার্গেট
+ let ht=0,hs=0,hn=0;
+ for(let i=0;i<bars.length-HORIZON;i++){
+  const e=bars[i][4],stop=e-dir*sOff,tgt=e+dir*tOff;let done=0;
+  for(let j=i+1;j<=i+HORIZON;j++){
+   const hi=bars[j][2],lo=bars[j][3];
+   const hitS=dir>0?lo<=stop:hi>=stop,hitT=dir>0?hi>=tgt:lo<=tgt;
+   if(hitS&&hitT){done=-1;break;} // একই বারে দুটোই — রক্ষণশীলভাবে স্টপ
+   if(hitT){done=1;break;}if(hitS){done=-1;break;}}
+  if(done>0)ht++;else if(done<0)hs++;else hn++;}
+ // সিমুলেশন: অতীত 30m রিটার্ন resample করে 10,000 পথ
+ const rets=[];for(let i=1;i<bars.length;i++)
+  rets.push(Math.log(bars[i][4]/bars[i-1][4]));
+ let st=0,ss=0,sn=0;const N=10000;
+ for(let n=0;n<N;n++){let price=p.entry,done=0;
+  for(let j=0;j<HORIZON;j++){
+   price*=Math.exp(rets[(Math.random()*rets.length)|0]);
+   if(dir>0?price>=p.target:price<=p.target){done=1;break;}
+   if(dir>0?price<=p.stop:price>=p.stop){done=-1;break;}}
+  if(done>0)st++;else if(done<0)ss++;else sn++;}
+ const bar=(a,b,cc)=>{const tot=a+b+cc||1;
+  const pa=a/tot*100,pb=b/tot*100,pc=cc/tot*100;
+  return`<div class="bar"><div style="background:#0E7A3D;width:${pa}%">${fmt(pa,1)}%</div>
+  <div style="background:#B71C1C;width:${pb}%">${fmt(pb,1)}%</div>
+  <div style="background:#546E7A;width:${pc}%">${fmt(pc,1)}%</div></div>`;};
+ $("tmOut").innerHTML=
+  `<div><b>${x.tmHist}</b> (${ht+hs+hn})</div>${bar(ht,hs,hn)}
+   <div><b>${x.tmSim}</b></div>${bar(st,ss,sn)}
+   <div class="sub">🟩 ${x.tmTarget} · 🟥 ${x.tmStop} · ⬜ ${x.tmNone}</div>`;}
+
+async function load(){const x=t();$("status").textContent=x.loading;
+ try{data=await native("goldData");}
+ catch(e){$("status").textContent="✕";
+  $("goldSub").innerHTML=`<span class="neg">${x.noData}</span>`;return;}
+ const ageMin=(Date.now()-data.time)/60000;
+ const closed=ageMin>90;
+ $("status").textContent=closed?"⏸ "+x.closed:"🟢 "+x.open;
+ $("goldPrice").textContent="$"+fmt(data.price);
+ const when=new Date(data.time).toLocaleString(lang==="bn"?"bn-BD":"en-GB",
+  {timeZone:"Asia/Riyadh",day:"numeric",month:"short",
+   hour:"2-digit",minute:"2-digit"});
+ $("goldSub").textContent=`${x.lastAt}: ${when} (${x.saudi}) · ${x.src}`;
+ renderScanner();
+ if(!$("entry").value)autoPlan();
+ renderPlanRisk();
+ try{const n=await native("goldNews");newsEvents=n.events;}
+ catch(e){newsEvents=null;}
+ renderNews();renderPlanRisk();}
+
+function autoPlan(){if(!data)return;const price=data.price;
+ const th=trendOf(aggregate(data.bars30,8).map(b=>b[4]));
+ const dir=th==="down"?"short":"long";$("dir").value=dir;
+ const entry=price;
+ let stop=dir==="long"?Math.min(levels.support,entry-1.5)
+                      :Math.max(levels.resistance,entry+1.5);
+ // $3 রিস্ক সীমার মধ্যে রাখো
+ if(Math.abs(entry-stop)>3)stop=entry+(dir==="long"?-3:3);
+ if(Math.abs(entry-stop)<0.5)stop=entry+(dir==="long"?-1.5:1.5);
+ $("entry").value=entry.toFixed(2);$("stop").value=stop.toFixed(2);
+ $("target").value=(entry+(dir==="long"?1:-1)*Math.abs(entry-stop)*2).toFixed(2);
+ renderPlanRisk();}
+
+$("btnAuto").onclick=autoPlan;
+$("btnPlan").onclick=()=>{const p=plan();if(!isFinite(p.entry)||!isFinite(p.stop))return;
+ $("target").value=(p.entry+(p.dir==="long"?1:-1)*Math.abs(p.entry-p.stop)*2).toFixed(2);
+ renderPlanRisk();};
+$("btnTM").onclick=()=>{$("btnTM").disabled=true;
+ setTimeout(()=>{runTM();$("btnTM").disabled=false;},30);};
+$("btnLog").onclick=()=>{const p=plan();
+ log.push({time:Date.now(),dir:p.dir,entry:p.entry,stop:p.stop,
+  target:p.target,pl:parseFloat($("logPL").value)||0,
+  note:$("logNote").value.trim()});
+ saveLog();renderLog();renderPlanRisk();};
+for(const id of["dir","entry","stop","target","balance"])
+ $(id).addEventListener("input",()=>{saveSettings();renderPlanRisk();});
+$("menuBtn").onclick=()=>{const m=$("menu");
+ m.style.display=m.style.display==="block"?"none":"block";};
+document.addEventListener("click",e=>{if(!$("menu").contains(e.target)&&
+ e.target!==$("menuBtn"))$("menu").style.display="none";});
+$("mRefresh").onclick=()=>{$("menu").style.display="none";load();};
+$("mLang").onclick=()=>{lang=lang==="bn"?"en":"bn";saveSettings();
+ $("menu").style.display="none";renderStatic();load();renderLog();};
+$("mUpdate").onclick=()=>{native("checkForUpdates").catch(()=>{});};
+$("mAbout").onclick=()=>{native("showAbout").catch(()=>{});};
+window.addEventListener("resize",drawChart);
+renderStatic();renderLog();load();
+setInterval(load,5*60*1000); // হালকা রিফ্রেশ: ৫ মিনিটে একবার
+</script></body></html>
