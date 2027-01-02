@@ -19,6 +19,7 @@ const APPS = [
   ['video-downloader', 'Video Downloader', 'com.mahade.videodownloader'],
   ['market-pulse', 'Market Pulse', 'com.mahade.marketpulse'],
   ['gold-trader', 'Gold Trader System', 'com.mahade.goldtrader'],
+  ['pakhi-browser', 'Pakhi Browser', 'com.mahade.pakhibrowser'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';

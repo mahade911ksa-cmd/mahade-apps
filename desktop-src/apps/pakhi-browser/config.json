@@ -1,0 +1,11 @@
+{
+  "appId": "pakhi-browser",
+  "displayName": "পাখি ব্রাউজার",
+  "dataDirName": "PakhiBrowser",
+  "width": 480,
+  "height": 800,
+  "minWidth": 360,
+  "minHeight": 520,
+  "userAgent": "PakhiBrowser/1.0",
+  "version": "1.3.6"
+}

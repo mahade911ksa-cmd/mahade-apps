@@ -97,6 +97,18 @@ APPS = [
          width=1280, height=920, minWidth=900, minHeight=620,
          userAgent="GoldTraderSystem/1.0", icon="gold",
          extraFiles=["gold.js"]),
+    dict(appId="pakhi-browser", dirName="pakhi-browser",
+         bundleName="Pakhi Browser", displayName="পাখি ব্রাউজার",
+         dataDirName="PakhiBrowser", src="pakhi-browser-pc",
+         width=480, height=800, minWidth=360, minHeight=520,
+         userAgent="PakhiBrowser/1.0", icon="browser",
+         category="public.app-category.productivity",
+         linuxCategory="Network",
+         extraFiles=["browser.js"],
+         aboutNote="এটা Mahade-এর নিজের বানানো ছোট ব্রাউজার, যা muse.ai খোলে — "
+                   "অফিসিয়াল Muse অ্যাপ নয়। লগইন শুধু এই কম্পিউটারেই থাকে।<br>"
+                   "A small browser made by Mahade that opens muse.ai — "
+                   "not the official Muse app. Your login stays on this computer only."),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -197,6 +209,21 @@ def draw_icon(kind, size=1024):
         pts = [(200, 420), (420, 320), (600, 380), (830, 200)]
         pts = [(x * s, y * s) for x, y in pts]
         d.line(pts, fill=(46, 204, 143, 255), width=int(40 * s), joint="curve")
+    elif kind == "browser":  # globe + bird
+        d.ellipse([212*s, 212*s, 812*s, 812*s], outline=(32, 199, 154, 255),
+                  width=int(34*s))
+        d.ellipse([362*s, 212*s, 662*s, 812*s], outline=(32, 199, 154, 255),
+                  width=int(22*s))
+        d.line([(212*s, 512*s), (812*s, 512*s)], fill=(32, 199, 154, 255),
+               width=int(22*s))
+        # ছোট পাখি (শরীর + মাথা + ঠোঁট)
+        d.ellipse([380*s, 430*s, 640*s, 620*s], fill=(90, 170, 255, 255))
+        d.ellipse([560*s, 330*s, 700*s, 470*s], fill=(90, 170, 255, 255))
+        d.polygon([(690*s, 380*s), (790*s, 415*s), (690*s, 450*s)],
+                  fill=(245, 197, 66, 255))
+        d.ellipse([615*s, 375*s, 650*s, 410*s], fill=(10, 20, 34, 255))
+        d.polygon([(430*s, 470*s), (560*s, 420*s), (540*s, 560*s)],
+                  fill=(46, 120, 220, 255))
     elif kind == "download":  # down arrow into tray
         d.rectangle([442*s,190*s,582*s,560*s],fill=(32,199,154,255))
         d.polygon([(300*s,520*s),(724*s,520*s),(512*s,760*s)],fill=(32,199,154,255))
@@ -241,11 +268,13 @@ border:3px solid #20c79a}}
 h1{{font-size:22px;margin:16px 0 4px}}
 .ver{{color:#8fa3b8;margin:0 0 18px}}
 .credit{{font-size:17px;font-weight:700;font-style:italic;line-height:1.7}}
+.note{{color:#b9c9da;font-size:14px;line-height:1.8;margin-top:18px}}
 </style></head><body>
 <img src="data:image/jpeg;base64,{b64}" alt="Mahade Hassan">
 <h1>{app['displayName']}</h1>
 <p class="ver">Version {VERSION}</p>
 <p class="credit">Developer by Mahade Hassan<br>Email: mahade911@yandex.com</p>
+{('<p class="note">' + app['aboutNote'] + '</p>') if app.get('aboutNote') else ''}
 </body></html>
 """
 

@@ -1,0 +1,76 @@
+{
+  "name": "pakhi-browser",
+  "version": "1.3.6",
+  "description": "\u09aa\u09be\u0996\u09bf \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0",
+  "main": "main.js",
+  "author": "Mahade Hassan <mahade911@yandex.com>",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/mahade911ksa-cmd/mahade-apps",
+  "dependencies": {},
+  "build": {
+    "appId": "com.mahade.pakhibrowser",
+    "electronVersion": "37.10.3",
+    "productName": "Pakhi Browser",
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "app.html",
+      "about.html",
+      "config.json",
+      "icon.png",
+      "package.json",
+      "browser.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "pakhi-browser-${version}-windows-x64-setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "extendInfo": {
+        "NSCameraUsageDescription": "Document scanner camera / \u09a1\u0995\u09c1\u09ae\u09c7\u09a8\u09cd\u099f \u09b8\u09cd\u0995\u09cd\u09af\u09be\u09a8\u09be\u09b0\u09c7\u09b0 \u0995\u09cd\u09af\u09be\u09ae\u09c7\u09b0\u09be"
+      },
+      "artifactName": "pakhi-browser-${version}-mac-${arch}.zip"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "Network",
+      "artifactName": "pakhi-browser-${version}-linux-x64.${ext}",
+      "executableName": "pakhi-browser"
+    }
+  }
+}

@@ -246,6 +246,12 @@ async function handleCommand(cmd, payload) {
         const r = await gold.handleGoldCommand(cmd, payload);
         if (r !== undefined) return r;
       }
+      // পাখি ব্রাউজারের কমান্ড (browser.js শুধু ওই অ্যাপেই থাকে)
+      if (cmd.startsWith('browser')) {
+        const browser = require('./browser');
+        const r = await browser.handleBrowserCommand(cmd, payload);
+        if (r !== undefined && r !== null) return r;
+      }
       // ভিডিও ডাউনলোডারের কমান্ড (downloader.js শুধু ওই অ্যাপেই থাকে)
       if (cmd.startsWith('dl')) {
         const dl = require('./downloader');
@@ -487,6 +493,10 @@ function createWindow() {
     },
   });
   win.loadFile(path.join(__dirname, 'app.html'));
+  // পাখি ব্রাউজার: টুলবারের নিচে muse.ai-এর ছোট জানালা (persistent লগইন)
+  if (CFG.appId === 'pakhi-browser') {
+    try { require('./browser').init(win); } catch {}
+  }
   if (pendingUpdate) win.webContents.once('did-finish-load',
     () => signalUpdateAvailable(pendingUpdate));
   win.webContents.setWindowOpenHandler(({ url }) => {

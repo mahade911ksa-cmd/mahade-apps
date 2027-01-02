@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>পাখি ব্রাউজার / Pakhi Browser</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,'Noto Sans Bengali','Hind Siliguri',sans-serif;background:#0a0e14;color:#e8eef5;margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* টুলবারের উচ্চতা shell/browser.js-এর TOOLBAR_H (52px)-এর সমান রাখতে হবে */
+header{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#101826;border-bottom:1px solid #1e2a3d}
+header button{background:#14273d;color:#e8eef5;border:1px solid #2a3c55;border-radius:8px;width:36px;height:36px;font-size:16px;cursor:pointer;flex:0 0 auto;padding:0}
+header button:hover:not(:disabled){background:#1a3a5c}
+header button:disabled{opacity:.35;cursor:default}
+#addr{flex:1;min-width:0;background:#0f1724;border:1px solid #2a3c55;border-radius:8px;padding:7px 10px;font-size:13px;color:#b9c9da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#addr b{color:#20c79a;font-weight:600}
+#menuBtn{position:relative}
+#menuBtn .dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#f5c542;display:none}
+#menu{position:absolute;top:50px;right:8px;background:#101826;border:1px solid #2a3c55;border-radius:10px;padding:6px;display:none;z-index:10;min-width:230px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#menu button{display:block;width:100%;text-align:left;background:none;border:none;color:#e8eef5;padding:9px 12px;font-size:14px;border-radius:7px;cursor:pointer}
+#menu button:hover{background:#1a3a5c}
+#err{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#err .big{font-size:44px}
+#err p{margin:0;font-size:16px;line-height:1.7;color:#cfe0ef}
+#err .small{font-size:13px;color:#8fa3b8}
+#retryBtn{background:#0e7a3d;border:1px solid #20c79a;color:#fff;border-radius:9px;padding:11px 26px;font-size:15px;font-weight:700;cursor:pointer}
+#loading{flex:1;display:flex;align-items:center;justify-content:center;color:#8fa3b8;font-size:15px}
+</style></head><body>
+<header>
+<button id="backBtn" title="পেছনে / Back" disabled>←</button>
+<button id="fwdBtn" title="সামনে / Forward" disabled>→</button>
+<button id="reloadBtn" title="রিফ্রেশ / Reload">↻</button>
+<button id="homeBtn" title="হোম (muse.ai) / Home">⌂</button>
+<div id="addr">🐦 <b>muse.ai</b></div>
+<button id="menuBtn" title="মেনু / Menu">⋮<span class="dot" id="menuDot"></span></button>
+</header>
+<div id="menu">
+<button id="mUpdate">⬆️ আপডেট দেখো / Check for updates</button>
+<button id="mLang">English</button>
+<button id="mLogout">🚪 লগইন মুছে ফেলো / Log out (clear login)</button>
+<button id="mAbout">ℹ️ About</button>
+</div>
+<div id="loading">পাখি আসছে… / Loading…</div>
+<div id="err">
+<div class="big">🐦</div>
+<p id="errText">ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না, তাই পাখি খুলতে পারলাম না।<br>সংযোগ ঠিক করে আবার চেষ্টা করো।</p>
+<p class="small" id="errDetail"></p>
+<button id="retryBtn">আবার চেষ্টা করো / Try again</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let lang=localStorage.getItem('pakhi-browser-lang')||'bn';
+const T={
+ bn:{loading:'পাখি আসছে…',err:'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না, তাই পাখি খুলতে পারলাম না।\nসংযোগ ঠিক করে আবার চেষ্টা করো।',retry:'আবার চেষ্টা করো',
+     update:'⬆️ আপডেট দেখো',logout:'🚪 লগইন মুছে ফেলো',lang:'English',
+     confirmLogout:'লগইন মুছে ফেললে আবার Facebook দিয়ে লগইন করতে হবে। মুছে ফেলবে?',
+     newVer:v=>'⬆️ নতুন সংস্করণ '+v+' এসেছে — আপডেট করো'},
+ en:{loading:'Loading…',err:'No internet connection, so Pakhi could not open.\nCheck your connection and try again.',retry:'Try again',
+     update:'⬆️ Check for updates',logout:'🚪 Log out (clear login)',lang:'বাংলা',
+     confirmLogout:'Clearing the login means you will need to log in with Facebook again. Continue?',
+     newVer:v=>'⬆️ Version '+v+' available — update now'}
+};
+let pending={},seq=0,updateVersion=null;
+function native(cmd){return new Promise((res,rej)=>{const id=++seq;pending[id]={res,rej};
+ try{window.chrome.webview.postMessage({id,cmd,payload:{}})}catch(e){rej(e)}
+ setTimeout(()=>{if(pending[id]){delete pending[id];res(null)}},8000);});}
+function applyLang(){
+ const t=T[lang];
+ $('loading').textContent=t.loading;
+ $('errText').innerText=t.err;
+ $('retryBtn').textContent=t.retry;
+ $('mUpdate').textContent=updateVersion?t.newVer(updateVersion):t.update;
+ $('mLogout').textContent=t.logout;
+ $('mLang').textContent=t.lang;
+}
+window.__nativeReply=msg=>{
+ if(msg.id==='__updateAvailable'){updateVersion=msg.result&&msg.result.version;
+   $('menuDot').style.display='block';applyLang();return;}
+ if(msg.id==='__browserState'){onState(msg.result||{});return;}
+ const p=pending[msg.id];if(!p)return;delete pending[msg.id];
+ msg.ok?p.res(msg.result):p.rej(new Error(msg.result));
+};
+function onState(s){
+ $('backBtn').disabled=!s.canBack;
+ $('fwdBtn').disabled=!s.canForward;
+ $('reloadBtn').textContent=s.loading?'✕':'↻';
+ const host=s.host||'muse.ai';
+ $('addr').innerHTML='🐦 <b></b>';
+ $('addr').querySelector('b').textContent=host;
+ if(s.title&&s.title!=='about:blank')document.title=s.title+' — পাখি ব্রাউজার';
+ if(s.error){
+   $('loading').style.display='none';
+   $('err').style.display='flex';
+   $('errDetail').textContent=s.error;
+ }else{
+   $('err').style.display='none';
+   $('loading').style.display=s.loading?'flex':'none';
+ }
+}
+$('backBtn').onclick=()=>native('browserBack').catch(()=>{});
+$('fwdBtn').onclick=()=>native('browserForward').catch(()=>{});
+$('reloadBtn').onclick=()=>native('browserReload').catch(()=>{});
+$('homeBtn').onclick=()=>native('browserHome').catch(()=>{});
+$('retryBtn').onclick=()=>{$('err').style.display='none';$('loading').style.display='flex';
+ native('browserRetry').catch(()=>{});};
+$('menuBtn').onclick=e=>{e.stopPropagation();
+ const m=$('menu');m.style.display=m.style.display==='block'?'none':'block';};
+document.addEventListener('click',e=>{
+ if(!$('menu').contains(e.target))$('menu').style.display='none';});
+$('mUpdate').onclick=()=>{$('menu').style.display='none';native('checkForUpdates').catch(()=>{});};
+$('mAbout').onclick=()=>{$('menu').style.display='none';native('showAbout').catch(()=>{});};
+$('mLang').onclick=()=>{lang=lang==='bn'?'en':'bn';
+ localStorage.setItem('pakhi-browser-lang',lang);applyLang();};
+$('mLogout').onclick=()=>{$('menu').style.display='none';
+ if(confirm(T[lang].confirmLogout))native('browserLogout').catch(()=>{});};
+applyLang();
+native('browserState').catch(()=>{});
+</script></body></html>
