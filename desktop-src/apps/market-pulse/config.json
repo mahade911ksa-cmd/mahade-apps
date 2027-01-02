@@ -1,0 +1,11 @@
+{
+  "appId": "market-pulse",
+  "displayName": "মার্কেট পালস",
+  "dataDirName": "MarketPulse",
+  "width": 1280,
+  "height": 900,
+  "minWidth": 900,
+  "minHeight": 620,
+  "userAgent": "MarketPulse/1.0",
+  "version": "1.3.3"
+}

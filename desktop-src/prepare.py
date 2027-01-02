@@ -85,6 +85,12 @@ APPS = [
          category="public.app-category.entertainment",
          linuxCategory="Network",
          extraFiles=["downloader.js"]),
+    dict(appId="market-pulse", dirName="market-pulse",
+         bundleName="Market Pulse", displayName="মার্কেট পালস",
+         dataDirName="MarketPulse", src="market-pulse-pc",
+         width=1280, height=900, minWidth=900, minHeight=620,
+         userAgent="MarketPulse/1.0", icon="pulse",
+         extraFiles=["pulse.js"]),
 ]
 VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 
@@ -167,6 +173,14 @@ def draw_icon(kind, size=1024):
                 d.rounded_rectangle([x0,y0,x0+105*s,y0+100*s],radius=18*s,
                     fill=((32,199,154) if (row+col)%3==0 else (220,230,240))+(255,))
         d.rounded_rectangle([300*s,730*s,724*s,820*s],radius=24*s,fill=(245,197,66,255))
+    elif kind == "pulse":  # heartbeat / market pulse line
+        pts = [(170, 512), (350, 512), (440, 300), (560, 724), (650, 420),
+               (720, 512), (854, 512)]
+        pts = [(x * s, y * s) for x, y in pts]
+        d.line(pts, fill=(245, 197, 66, 255), width=int(46 * s), joint="curve")
+        for x, y in (pts[2], pts[3]):
+            r = 36 * s
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(32, 199, 154, 255))
     elif kind == "download":  # down arrow into tray
         d.rectangle([442*s,190*s,582*s,560*s],fill=(32,199,154,255))
         d.polygon([(300*s,520*s),(724*s,520*s),(512*s,760*s)],fill=(32,199,154,255))

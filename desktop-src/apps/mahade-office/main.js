@@ -234,6 +234,12 @@ async function handleCommand(cmd, payload) {
         const r = await media.handleMediaCommand(cmd, payload);
         if (r !== undefined) return r;
       }
+      // মার্কেট পালসের কমান্ড (pulse.js শুধু ওই অ্যাপেই থাকে)
+      if (cmd.startsWith('pulse')) {
+        const pulse = require('./pulse');
+        const r = await pulse.handlePulseCommand(cmd, payload);
+        if (r !== undefined) return r;
+      }
       // ভিডিও ডাউনলোডারের কমান্ড (downloader.js শুধু ওই অ্যাপেই থাকে)
       if (cmd.startsWith('dl')) {
         const dl = require('./downloader');

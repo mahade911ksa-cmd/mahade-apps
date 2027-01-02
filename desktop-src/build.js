@@ -17,6 +17,7 @@ const APPS = [
   ['mahade-music-player', 'Mahade Music Player', 'com.mahade.mahademusicplayer'],
   ['bangla-keyboard', 'Bangla Keyboard', 'com.mahade.banglakeyboard'],
   ['video-downloader', 'Video Downloader', 'com.mahade.videodownloader'],
+  ['market-pulse', 'Market Pulse', 'com.mahade.marketpulse'],
 ];
 const VERSION = JSON.parse(fs.readFileSync('version.json', 'utf8')).version;
 const wantPlatform = process.argv[2] || 'all';

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>মার্কেট পালস</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Noto Sans Bengali','Segoe UI',sans-serif;
+ background:linear-gradient(#0A1220,#05080D);color:#E8EEF4;min-height:100vh;
+ user-select:none}
+#topBar{height:42px;display:flex;align-items:center;gap:8px;padding:0 10px;
+ background:linear-gradient(#131E2C,#0A1018);border-bottom:1px solid #8A6D1F;
+ position:sticky;top:0;z-index:10}
+#accent{width:4px;height:22px;border-radius:2px;flex:0 0 4px;
+ background:linear-gradient(#FFD54F,#B8860B)}
+#title{font-size:18px;font-weight:700;flex:1;white-space:nowrap}
+#status{font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+#clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;
+ color:#F2B705;background:#16222F;border-radius:999px;padding:2px 12px}
+#menuBtn{width:40px;background:none;border:none;color:#E8EEF4;font-size:22px;cursor:pointer}
+#menu{position:absolute;top:44px;right:6px;background:#111A26;border:1px solid #2A3A4D;
+ border-radius:10px;padding:6px;display:none;z-index:20;min-width:210px;
+ box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#menu button{display:block;width:100%;text-align:left;background:none;border:none;
+ color:#E8EEF4;font-size:14px;padding:9px 12px;border-radius:7px;cursor:pointer}
+#menu button:hover{background:#1B2A3D}
+#tfRow{display:flex;align-items:center;gap:6px;padding:10px 12px 2px;flex-wrap:wrap}
+.tfBtn{background:#14273d;color:#E8EEF4;border:1px solid #2A3C55;border-radius:8px;
+ padding:6px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.tfBtn.active{background:#0E7A3D;border-color:#20C79A;color:#fff}
+#tfNote{color:#8FA3B5;font-size:12px;margin-left:4px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:linear-gradient(#101A28,#0A111A);border:1px solid #1E2A3D;
+ border-radius:14px;padding:14px;min-width:0}
+.card h2{font-size:15px;margin-bottom:10px;color:#F2B705}
+.wide{grid-column:1/-1}
+#goldPrice{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:52px;
+ font-weight:800;color:#F2B705;line-height:1.1}
+#goldSub{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px;
+ font-size:14px;color:#B9C9D8;font-family:ui-monospace,Menlo,Consolas,monospace}
+.badge{display:inline-block;padding:2px 10px;border-radius:7px;color:#fff;
+ font-weight:700;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.badge.up{background:linear-gradient(#0E7A3D,#09572C)}
+.badge.down{background:linear-gradient(#C62828,#8F1D1D)}
+.badge.flat{background:#33465E}
+.nodata{color:#E0A800;font-size:14px;padding:12px 0}
+.strRow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.strRow .ccy{width:38px;font-weight:700}
+.strTrack{flex:1;height:16px;background:#0D1622;border-radius:5px;position:relative}
+.strMid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#33465E}
+.strBar{position:absolute;top:2px;bottom:2px;border-radius:4px}
+.strBar.up{background:linear-gradient(90deg,#0E7A3D,#2ECC71)}
+.strBar.down{background:linear-gradient(90deg,#FF5252,#C62828)}
+.strRow .val{width:74px;text-align:right;
+ font-family:ui-monospace,Menlo,Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 6px;text-align:right;white-space:nowrap}
+th{color:#8FA3B5;font-size:11px;border-bottom:1px solid #8A6D1F}
+td:first-child,th:first-child{text-align:left;font-weight:700}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace}
+tr{border-bottom:1px solid #16222F}
+#heat td,#heat th{text-align:center;padding:6px 2px;
+ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+#heat td:first-child,#heat th:first-child{font-family:inherit;font-weight:700}
+.glCols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.glCols h3{font-size:13px;margin-bottom:6px}
+.glRow{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;
+ border-bottom:1px solid #16222F}
+.glRow .v{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.up{color:#2ECC71}.down{color:#FF5252}
+#footer{color:#8FA3B5;font-size:11px;line-height:1.6;padding:2px 14px 16px}
+@media(max-width:900px){main{grid-template-columns:1fr}#goldPrice{font-size:40px}}
+</style></head><body>
+<div id="topBar"><div id="accent"></div><div id="title"></div>
+<span id="status"></span><span id="clock"></span>
+<button id="menuBtn" title="মেনু / Menu">⋮</button></div>
+<div id="menu">
+ <button id="mUpdate"></button>
+ <button id="mLang">ভাষা / Language</button>
+ <button id="mAbout">About</button>
+</div>
+<div id="tfRow">
+ <button class="tfBtn" data-tf="M30">M30</button>
+ <button class="tfBtn" data-tf="H1">H1</button>
+ <button class="tfBtn" data-tf="H4">H4</button>
+ <button class="tfBtn" data-tf="D1">D1</button>
+ <button class="tfBtn" data-tf="W1">W1</button>
+ <span id="tfNote"></span>
+</div>
+<main>
+ <section class="card"><h2 id="goldHead"></h2><div id="goldBox"></div></section>
+ <section class="card"><h2 id="strHead"></h2><div id="strBox"></div></section>
+ <section class="card"><h2 id="boardHead"></h2><div id="boardBox"></div></section>
+ <section class="card"><h2 id="glHead"></h2><div id="glBox"></div></section>
+ <section class="card wide"><h2 id="heatHead"></h2><div id="heatBox"></div></section>
+</main>
+<div id="footer"></div>
+<script>
+"use strict";
+// মার্কেট পালস — গোল্ডের বড় দাম, ৮ মেজর কারেন্সির শক্তি, হিটম্যাপ,
+// টপ গেইনার-লুজার ও দামের বোর্ড। লাইভ স্পট Swissquote ফিড থেকে,
+// টাইমফ্রেমের % পরিবর্তন Yahoo Finance থেকে (shell-এর pulse.js)।
+// দাম কখনো বানানো হয় না — ডেটা না পেলে "ডেটা পাওয়া যায়নি"।
+const CCY=["USD","EUR","GBP","JPY","CHF","AUD","CAD","NZD"];
+const PAIRS=["EURUSD","GBPUSD","USDJPY","USDCHF","AUDUSD","USDCAD","NZDUSD",
+ "EURGBP","EURJPY","EURCHF","EURAUD","EURCAD","EURNZD",
+ "GBPJPY","GBPCHF","GBPAUD","GBPCAD","GBPNZD",
+ "AUDJPY","AUDCHF","AUDCAD","AUDNZD",
+ "CADJPY","CADCHF","NZDCAD","NZDJPY","NZDCHF","CHFJPY"];
+const BOARD=["XAUUSD","XAGUSD","OIL","EURUSD","GBPUSD","USDJPY","USDCHF",
+ "AUDUSD","USDCAD","NZDUSD"];
+const SPOT=["XAUUSD","XAGUSD","EURUSD","GBPUSD","USDJPY","USDCHF","AUDUSD",
+ "USDCAD","NZDUSD"];
+const TFS=["M30","H1","H4","D1","W1"];
+let lang=localStorage.getItem("mp-lang")||"bn";
+let tf=localStorage.getItem("mp-tf")||"H1";
+if(!TFS.includes(tf))tf="H1";
+const T=(bn,en)=>lang==="en"?en:bn;
+const $=id=>document.getElementById(id);
+const NAMES={
+ XAUUSD:["গোল্ড (XAU/USD)","Gold (XAU/USD)"],
+ XAGUSD:["সিলভার (XAG/USD)","Silver (XAG/USD)"],
+ OIL:["তেল WTI (OIL)","Oil WTI (OIL)"]};
+const nameOf=s=>NAMES[s]?T(NAMES[s][0],NAMES[s][1]):s.slice(0,3)+"/"+s.slice(3);
+
+// ---- native bridge (অন্য ডেস্কটপ অ্যাপের মতোই) ----
+const pending={};let seq=0;
+window.__nativeReply=msg=>{const p=pending[msg.id];if(!p)return;delete pending[msg.id];
+ msg.ok?p.resolve(msg.result):p.reject(new Error(msg.result||"native error"));};
+function native(cmd,payload){return new Promise((resolve,reject)=>{
+ const id="m"+(++seq);pending[id]={resolve,reject};
+ setTimeout(()=>{if(pending[id]){delete pending[id];reject(new Error("timeout"));}},60000);
+ try{window.chrome.webview.postMessage({id,cmd,payload:payload||{}});}
+ catch(e){delete pending[id];reject(e);}});}
+
+// ---- state + cache (শেষ আসল ডেটা, পুরনো হলে সময়সহ চিহ্নিত) ----
+let spot={},spotAt=0,quoteTs=0;          // SYM -> {bid,ask,mid}
+let pulse=null,pulseAt=0;                // {tf,items}
+try{const c=JSON.parse(localStorage.getItem("mp-cache")||"{}");
+ if(c.spot){spot=c.spot;spotAt=c.spotAt||0;quoteTs=c.quoteTs||0;}
+ if(c.pulse&&c.pulse.tf===tf){pulse=c.pulse;pulseAt=c.pulseAt||0;}}catch(e){}
+function saveCache(){try{localStorage.setItem("mp-cache",JSON.stringify(
+ {spot,spotAt,quoteTs,pulse,pulseAt}));}catch(e){}}
+
+// ---- helpers ----
+const pad=n=>String(n).padStart(2,"0");
+function timeStr(ms){const d=new Date(ms);
+ return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
+function dateTimeStr(ms){const d=new Date(ms);
+ return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})+" "+
+  pad(d.getHours())+":"+pad(d.getMinutes());}
+function fmtPrice(sym,v){
+ const dec=sym==="XAUUSD"||sym==="OIL"?2:sym==="XAGUSD"||sym.endsWith("JPY")?3:5;
+ return v.toFixed(dec);}
+function fmtChg(v,approx){return (approx?"~":"")+(v>=0?"+":"")+v.toFixed(2)+"%";}
+function badge(v,approx){
+ if(typeof v!=="number")return '<span class="badge flat">—</span>';
+ return '<span class="badge '+(v>0?"up":v<0?"down":"flat")+'">'+
+  fmtChg(v,approx)+"</span>";}
+function marketOpen(){const d=new Date(),dow=d.getUTCDay(),h=d.getUTCHours();
+ if(dow===6)return false;
+ if(dow===0&&h<22)return false;
+ if(dow===5&&h>=22)return false;
+ return true;}
+const item=s=>pulse&&pulse.items?pulse.items[s]:null;
+const chgOf=s=>{const it=item(s);return it?it.change:null;};
+const noData=()=>'<div class="nodata">'+T("ডেটা পাওয়া যায়নি","No data available")+"</div>";
+
+// ---- render ----
+function renderGold(){
+ const s=spot.XAUUSD,it=item("XAUUSD");
+ if(!s&&!it){$("goldBox").innerHTML=noData();return;}
+ const price=s?s.mid:it.price;
+ let html='<div id="goldPrice">'+fmtPrice("XAUUSD",price)+"</div><div id=\"goldSub\">";
+ if(s)html+="<span>"+T("বিড","Bid")+" "+fmtPrice("XAUUSD",s.bid)+"</span>"+
+  "<span>"+T("আস্ক","Ask")+" "+fmtPrice("XAUUSD",s.ask)+"</span>";
+ html+="<span>"+tf+" "+badge(it?it.change:null,it&&it.approx)+"</span>";
+ if(!marketOpen()&&quoteTs>0)
+  html+="<span>"+T("শেষ কোট","Last quote")+" "+dateTimeStr(quoteTs)+"</span>";
+ html+="</div>";
+ $("goldBox").innerHTML=html;
+}
+function strength(){
+ // প্রতিটি কারেন্সির শক্তি = বাকি ৭টির বিপরীতে গড় % পরিবর্তন
+ const sum={},cnt={};CCY.forEach(c=>{sum[c]=0;cnt[c]=0;});
+ let used=0;
+ for(const p of PAIRS){const v=chgOf(p);if(typeof v!=="number")continue;
+  used++;const b=p.slice(0,3),q=p.slice(3);
+  sum[b]+=v;cnt[b]++;sum[q]-=v;cnt[q]++;}
+ if(used<14)return null;
+ return CCY.map(c=>({ccy:c,val:cnt[c]?sum[c]/cnt[c]:null}))
+  .sort((a,b)=>(b.val??-999)-(a.val??-999));
+}
+function renderStrength(){
+ const rows=strength();
+ if(!rows){$("strBox").innerHTML=noData();return;}
+ const max=Math.max(0.01,...rows.map(r=>Math.abs(r.val||0)));
+ $("strBox").innerHTML=rows.map(r=>{
+  if(r.val===null)return '<div class="strRow"><span class="ccy">'+r.ccy+
+   '</span><div class="strTrack"><div class="strMid"></div></div>'+
+   '<span class="val">—</span></div>';
+  const w=Math.abs(r.val)/max*50;
+  const left=r.val>=0?50:50-w;
+  return '<div class="strRow"><span class="ccy">'+r.ccy+'</span>'+
+   '<div class="strTrack"><div class="strMid"></div>'+
+   '<div class="strBar '+(r.val>=0?"up":"down")+'" style="left:'+left+
+   '%;width:'+w+'%"></div></div>'+
+   '<span class="val '+(r.val>=0?"up":"down")+'">'+fmtChg(r.val)+"</span></div>";
+ }).join("");
+}
+function renderBoard(){
+ const rows=BOARD.map(sym=>{
+  const s=spot[sym],it=item(sym);
+  const price=s?s.mid:(it?it.price:null);
+  return "<tr><td>"+nameOf(sym)+'</td><td class="num">'+
+   (price!==null?fmtPrice(sym,price):"—")+"</td><td>"+
+   badge(it?it.change:null,it&&it.approx)+"</td></tr>";}).join("");
+ const any=BOARD.some(sym=>spot[sym]||item(sym));
+ $("boardBox").innerHTML=any?
+  "<table><tr><th>"+T("সিম্বল","Symbol")+"</th><th>"+T("দাম","Price")+
+  "</th><th>"+tf+" "+T("পরিবর্তন","Change")+"</th></tr>"+rows+"</table>":noData();
+}
+function renderGainersLosers(){
+ const all=[...PAIRS,"XAUUSD","XAGUSD","OIL"]
+  .map(s=>({s,v:chgOf(s),ap:item(s)&&item(s).approx}))
+  .filter(x=>typeof x.v==="number").sort((a,b)=>b.v-a.v);
+ if(all.length<6){$("glBox").innerHTML=noData();return;}
+ const col=(list,head)=>"<div><h3>"+head+"</h3>"+list.map(x=>
+  '<div class="glRow"><span>'+nameOf(x.s)+'</span><span class="v '+
+  (x.v>=0?"up":"down")+'">'+fmtChg(x.v,x.ap)+"</span></div>").join("")+"</div>";
+ $("glBox").innerHTML='<div class="glCols">'+
+  col(all.slice(0,5),T("▲ সবচেয়ে বেড়েছে","▲ Top gainers"))+
+  col(all.slice(-5).reverse(),T("▼ সবচেয়ে কমেছে","▼ Top losers"))+"</div>";
+}
+function pairChange(base,quote){
+ const direct=chgOf(base+quote);
+ if(typeof direct==="number")return direct;
+ const inv=chgOf(quote+base);
+ return typeof inv==="number"?-inv:null;
+}
+function renderHeat(){
+ let max=0.01,any=false;
+ const vals=CCY.map(b=>CCY.map(q=>{
+  if(b===q)return null;
+  const v=pairChange(b,q);
+  if(typeof v==="number"){any=true;max=Math.max(max,Math.abs(v));}
+  return v;}));
+ if(!any){$("heatBox").innerHTML=noData();return;}
+ let html='<table id="heat"><tr><th></th>'+
+  CCY.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
+ CCY.forEach((b,i)=>{
+  html+="<tr><td>"+b+"</td>"+CCY.map((q,j)=>{
+   if(b===q)return '<td style="color:#5A6E82">—</td>';
+   const v=vals[i][j];
+   if(typeof v!=="number")return "<td>—</td>";
+   const a=Math.min(0.85,Math.abs(v)/max*0.85);
+   const bg=v>=0?"rgba(14,122,61,"+a+")":"rgba(198,40,40,"+a+")";
+   return '<td style="background:'+bg+'">'+(v>=0?"+":"")+v.toFixed(2)+"</td>";
+  }).join("")+"</tr>";});
+ $("heatBox").innerHTML=html+"</table>";
+}
+function tfNoteText(){
+ const def={
+  M30:T("শেষ 30 মিনিটের পরিবর্তন","Change over the last 30 minutes"),
+  H1:T("শেষ 1 ঘণ্টার পরিবর্তন","Change over the last 1 hour"),
+  H4:T("শেষ 4 ঘণ্টার পরিবর্তন","Change over the last 4 hours"),
+  D1:T("শেষ 24 ঘণ্টার পরিবর্তন","Change over the last 24 hours"),
+  W1:T("শেষ 7 দিনের পরিবর্তন","Change over the last 7 days")}[tf];
+ let s=def;
+ if(pulseAt>0)s+=" · "+T("হিসাব","Calculated")+" "+timeStr(pulseAt);
+ return s;
+}
+function renderAll(){
+ document.title=T("মার্কেট পালস","Market Pulse");
+ $("title").textContent=T("মার্কেট পালস","Market Pulse");
+ $("goldHead").textContent=T("গোল্ড","Gold")+" (XAU/USD)";
+ $("strHead").textContent=T("কারেন্সি শক্তি","Currency strength")+" · "+tf;
+ $("boardHead").textContent=T("দামের বোর্ড","Price board");
+ $("glHead").textContent=T("টপ গেইনার / লুজার","Top gainers / losers")+" · "+tf;
+ $("heatHead").textContent=T("হিটম্যাপ (% পরিবর্তন, সারি বনাম কলাম)",
+  "Heatmap (% change, row vs column)")+" · "+tf;
+ $("mUpdate").textContent=T("আপডেট দেখো","Check for updates");
+ $("tfNote").textContent=tfNoteText();
+ document.querySelectorAll(".tfBtn").forEach(b=>
+  b.classList.toggle("active",b.dataset.tf===tf));
+ $("footer").innerHTML=T(
+  "লাইভ স্পট দাম Swissquote গ্লোবাল ফিড থেকে (XM-এর ফিড নয়, স্প্রেডে সামান্য পার্থক্য হতে পারে); "+
+  "টাইমফ্রেমের % পরিবর্তন Yahoo Finance থেকে — গোল্ড/সিলভার/তেলের ক্ষেত্রে ফিউচার্স দামে হিসাব, স্পটের সঙ্গে সামান্য পার্থক্য হতে পারে। "+
+  "কারেন্সি শক্তি = বাকি 7টি মেজর কারেন্সির বিপরীতে গড় % পরিবর্তন। ~ চিহ্ন মানে ছুটি/বন্ধের ফাঁকের কারণে কাছের ট্রেডিং দাম দিয়ে আনুমানিক হিসাব। "+
+  "ট্রেডের আগে MT5-এ দাম মিলিয়ে নিন। শুধু তথ্যের জন্য, Buy/Sell পরামর্শ নয়।",
+  "Live spot prices from the Swissquote global feed (not XM's feed; spreads may differ slightly); "+
+  "timeframe % changes from Yahoo Finance — for gold/silver/oil calculated on futures prices, may differ slightly from spot. "+
+  "Currency strength = average % change against the other 7 major currencies. ~ means approximated from the nearest trading price across a holiday/closed gap. "+
+  "Check the price on MT5 before trading. For information only, not Buy/Sell advice.");
+ renderGold();renderStrength();renderBoard();renderGainersLosers();renderHeat();
+ updateStatus();
+}
+function updateStatus(){
+ $("clock").textContent=timeStr(Date.now());
+ const open=marketOpen();let s;
+ if(!open){s=T("● মার্কেট বন্ধ — শেষ দাম","● Market closed — last price");
+  if(quoteTs>0)s+=" · "+T("শেষ কোট","Last quote")+" "+dateTimeStr(quoteTs);
+ }else{s=T("● মার্কেট খোলা","● Market open");
+  if(spotAt>0){s+=" · "+T("সর্বশেষ আপডেট","Last updated")+" "+timeStr(spotAt);
+   if(Date.now()-spotAt>30000)s+=" · "+T("পুরনো ডেটা","Stale data");
+  }else s+=" · "+T("লাইভ ডেটা লোড হচ্ছে…","Loading live data…");}
+ const el=$("status");el.textContent=s;
+ el.style.color=open?"#7EE2A0":"#E0A800";
+ el.style.background=open?"#0E2A1A":"#2A2107";
+}
+
+// ---- data fetch ----
+function pickQuote(data){
+ if(!Array.isArray(data))return null;
+ for(const pass of [0,1])for(const entry of data){
+  const platform=entry&&entry.topo?entry.topo.platform:"";
+  if(pass===0&&platform!=="SwissquoteCapitalMarkets")continue;
+  for(const pr of (entry&&entry.spreadProfilePrices)||[])
+   if(pr.spreadProfile==="elite")
+    return {bid:pr.bid,ask:pr.ask,ts:entry.ts||0};
+ }
+ return null;
+}
+let spotBusy=false,pulseBusy=false;
+async function fetchSpot(){
+ if(spotBusy)return;spotBusy=true;
+ try{
+  const pairs=SPOT.map(s=>[s.slice(0,3),s.slice(3)]);
+  const r=await native("getQuotes",{pairs});
+  let any=false;
+  (r.quotes||[]).forEach((q,k)=>{
+   const p=pickQuote(q.data);
+   if(p&&p.bid>0){any=true;
+    spot[SPOT[k]]={bid:p.bid,ask:p.ask,mid:(p.bid+p.ask)/2};
+    if(p.ts>quoteTs)quoteTs=p.ts;}});
+  if(any){spotAt=Date.now();saveCache();}
+ }catch(e){/* শেষ আসল দামই থাকবে */}
+ spotBusy=false;renderGold();renderBoard();updateStatus();
+}
+async function fetchPulse(){
+ if(pulseBusy)return;pulseBusy=true;
+ const want=tf;
+ try{
+  const r=await native("pulseData",{tf:want});
+  if(r&&r.items&&Object.keys(r.items).length&&want===tf){
+   pulse=r;pulseAt=Date.now();saveCache();}
+ }catch(e){/* শেষ আসল হিসাবই থাকবে */}
+ pulseBusy=false;
+ if(want===tf)renderAll();
+}
+
+// ---- menu / controls ----
+$("menuBtn").onclick=e=>{e.stopPropagation();
+ const m=$("menu");m.style.display=m.style.display==="block"?"none":"block";};
+document.addEventListener("click",()=>{$("menu").style.display="none";});
+$("mUpdate").onclick=()=>{native("checkForUpdates").catch(()=>{});};
+$("mLang").onclick=()=>{lang=lang==="bn"?"en":"bn";
+ localStorage.setItem("mp-lang",lang);renderAll();};
+$("mAbout").onclick=()=>{native("showAbout").catch(()=>{});};
+document.querySelectorAll(".tfBtn").forEach(b=>{
+ b.onclick=()=>{if(tf===b.dataset.tf)return;
+  tf=b.dataset.tf;localStorage.setItem("mp-tf",tf);
+  pulse=null;pulseAt=0;renderAll();fetchPulse();};});
+
+// ---- loops (হালকা: স্পট 5 সেকেন্ডে, টাইমফ্রেম হিসাব 60 সেকেন্ডে) ----
+renderAll();fetchSpot();fetchPulse();
+let tick=0;
+setInterval(()=>{tick++;updateStatus();
+ const open=marketOpen();
+ if(open){if(tick%5===0)fetchSpot();if(tick%60===0)fetchPulse();}
+ else{if(tick%300===0){fetchSpot();fetchPulse();}}
+},1000);
+</script></body></html>
