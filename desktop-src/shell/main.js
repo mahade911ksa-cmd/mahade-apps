@@ -390,6 +390,25 @@ async function installUpdate(update) {
 }
 
 let updateBusy = false;
+let pendingUpdate = null;
+// নীরব আপডেট ইঙ্গিত: পপআপ নয় — মেনুতে লেখা বদল, Mac Dock-এ ব্যাজ,
+// আর অ্যাপের পেজে ছোট খবর (⋮ মেনুতে ইঙ্গিত দেখানোর জন্য)।
+function signalUpdateAvailable(update) {
+  pendingUpdate = update;
+  try {
+    const menu = Menu.getApplicationMenu();
+    const item = menu && menu.items[0] && menu.items[0].submenu &&
+      menu.items[0].submenu.items.find(i => i.id === 'updateItem');
+    if (item) item.label =
+      `⬆️ নতুন সংস্করণ ${update.version} — আপডেট দেখো / Update ${update.version} available`;
+  } catch {}
+  try { if (process.platform === 'darwin' && app.dock) app.dock.setBadge('1'); } catch {}
+  try {
+    if (win && !win.isDestroyed())
+      win.webContents.send('native-reply',
+        { id: '__updateAvailable', ok: true, result: { version: update.version } });
+  } catch {}
+}
 async function checkForUpdates(manual) {
   if (updateBusy) return;
   updateBusy = true;
@@ -397,7 +416,10 @@ async function checkForUpdates(manual) {
     const releases = JSON.parse(await getText(RELEASES_API, CFG.userAgent, 30000));
     const update = pickUpdate(releases, CFG.appId, CFG.version,
       process.platform, process.arch);
-    if (update) {
+    if (update && !manual) {
+      // অ্যাপ খুললেই পপআপ নয় (Mahade-এর অনুরোধ) — শুধু নীরব ইঙ্গিত।
+      signalUpdateAvailable(update);
+    } else if (update) {
       const r = await dialog.showMessageBox(win, {
         type: 'info', title: 'আপডেট / Update',
         message: `নতুন সংস্করণ ${update.version} এসেছে। / New version ${update.version} is available.`,
@@ -465,6 +487,8 @@ function createWindow() {
     },
   });
   win.loadFile(path.join(__dirname, 'app.html'));
+  if (pendingUpdate) win.webContents.once('did-finish-load',
+    () => signalUpdateAvailable(pendingUpdate));
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -507,7 +531,7 @@ app.whenReady().then(() => {
       label: CFG.displayName,
       submenu: [
         { label: 'About', click: showAbout },
-        { label: 'আপডেট দেখো / Check for updates', click: () => checkForUpdates(true) },
+        { id: 'updateItem', label: 'আপডেট দেখো / Check for updates', click: () => checkForUpdates(true) },
         { type: 'separator' },
         { role: 'quit', label: 'বন্ধ করো / Quit' },
       ],

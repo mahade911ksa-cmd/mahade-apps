@@ -40,6 +40,20 @@ body.dragging iframe{pointer-events:none}
  font-size:14px;word-break:break-all}
 .acctHead .dot{width:9px;height:9px;border-radius:50%;background:#20c79a;flex:0 0 9px}
 .acctHead .rm{margin-left:auto;background:none;border:none;color:#8fa3b8;font-size:15px}
+.acctHead .arrow{background:none;border:none;color:#20c79a;font-size:17px;
+ width:24px;height:24px;flex:0 0 24px;padding:0;line-height:1}
+.acctHead .arrow:hover{color:#5ee0bd}
+.folders.collapsed{display:none}
+#bulkDeleteBtn:disabled{opacity:.45;cursor:default}
+#bulkDeleteBtn:not(:disabled){border-color:#c0392b;color:#ffb3ab}
+#selectAllWrap{display:flex;align-items:center;gap:5px;font-size:13px;
+ font-weight:400;color:#a9bccd;cursor:pointer;margin-left:auto}
+#selectAllWrap input,.msgCheck{width:17px;height:17px;accent-color:#20c79a;
+ cursor:pointer;flex:0 0 17px}
+#markedCount{color:#20c79a;font-weight:700}
+.msg{display:flex;gap:9px;align-items:flex-start}
+.msg .msgBody{flex:1;min-width:0}
+.msg.marked{background:#1a2b1f}
 .folder{display:block;width:100%;text-align:left;background:none;border:none;
  color:#c7d5e4;font-size:14px;padding:7px 10px 7px 26px;border-radius:7px}
 .folder:hover{background:#16222f}
@@ -109,6 +123,7 @@ body.dragging iframe{pointer-events:none}
   <button class="topBtn primary" id="composeBtn"></button>
   <button class="topBtn" id="refreshBtn"></button>
   <input id="searchBox">
+  <button class="topBtn" id="bulkDeleteBtn" disabled></button>
   <button id="menuBtn">⋮</button>
 </div>
 <div id="menu">
@@ -128,7 +143,10 @@ body.dragging iframe{pointer-events:none}
   </div>
   <div class="divider" id="divSide" title="টেনে ছোট-বড় করো / Drag to resize"></div>
   <div id="listPane">
-    <div id="listHead"><span id="listTitle"></span><small id="listCount"></small></div>
+    <div id="listHead"><span id="listTitle"></span><small id="listCount"></small>
+      <label id="selectAllWrap"><input type="checkbox" id="selectAll">
+      <span id="selectAllLabel"></span></label>
+      <small id="markedCount"></small></div>
     <div id="msgList"></div>
   </div>
   <div class="divider" id="divList" title="টেনে ছোট-বড় করো / Drag to resize"></div>
@@ -202,7 +220,13 @@ body.dragging iframe{pointer-events:none}
 <script>
 const $=id=>document.getElementById(id);
 let seq=0;const pending={};
-window.__nativeReply=msg=>{const p=pending[msg.id];if(!p)return;delete pending[msg.id];
+window.__nativeReply=msg=>{
+ // নীরব আপডেট চেক: পপআপ নয়, শুধু ⋮ মেনুতে ছোট ইঙ্গিত
+ if(msg.id==="__updateAvailable"&&msg.result&&msg.result.version){
+  updateVersion=msg.result.version;
+  $("menuUpdate").textContent=t().updateAvail(updateVersion);
+  $("menuBtn").textContent="⋮•";$("menuBtn").style.color="#20c79a";return;}
+ const p=pending[msg.id];if(!p)return;delete pending[msg.id];
  msg.ok?p.resolve(msg.result):p.reject(new Error(msg.result||"native error"));};
 function native(cmd,payload){return new Promise((resolve,reject)=>{
  const id="m"+(++seq);pending[id]={resolve,reject};
@@ -231,7 +255,13 @@ const L={
   deleteConfirm:"মেইলটা ট্র্যাশে পাঠাবে?",noMail:"কোনো মেইল নেই।",
   mails:"টা মেইল",fromL:"থেকে",toL:"কাকে",dateL:"তারিখ",searching:"খোঁজা হচ্ছে…",
   textOnly:"শুধু লেখা",htmlView:"ছবিসহ দেখো",noBody:"(এই মেইলে লেখা নেই)",
-  zoomIn:"🔍 জুম ইন (বড় করো)",zoomOut:"🔍 জুম আউট (ছোট করো)",zoomReset:"জুম আগের মতো (100%)"},
+  zoomIn:"🔍 জুম ইন (বড় করো)",zoomOut:"🔍 জুম আউট (ছোট করো)",zoomReset:"জুম আগের মতো (100%)",
+  delMarked:"🗑 ডিলিট",selectAll:"সব মার্ক",marked:"টা মার্ক করা",
+  collapse:"ভাঁজ করো",expand:"খোলো",deleting:"ডিলিট হচ্ছে…",
+  deleteManyConfirm:n=>`মার্ক করা ${n}টা মেইল ট্র্যাশে পাঠাবে?`,
+  deleteManyPermConfirm:n=>`এটা ট্র্যাশ ফোল্ডার — মার্ক করা ${n}টা মেইল একেবারে মুছে যাবে, ফেরত পাওয়া যাবে না। তবু মুছবে?`,
+  deletedMany:n=>`${n}টা মেইল ডিলিট হয়েছে ✅`,
+  updateAvail:v=>`⬆️ নতুন সংস্করণ ${v} এসেছে — আপডেট করো`},
  en:{compose:"✏️ New Mail",refresh:"↻ Refresh",search:"Search mail…",
   addAcct:"＋ Add Account",update:"Check for updates",lang:"বাংলা",about:"About",
   inbox:"Inbox",sent:"Sent",drafts:"Drafts",junk:"Junk",spam:"Spam",trash:"Trash",
@@ -252,11 +282,23 @@ const L={
   deleteConfirm:"Move this message to Trash?",noMail:"No messages.",
   mails:" messages",fromL:"From",toL:"To",dateL:"Date",searching:"Searching…",
   textOnly:"Text only",htmlView:"Show with images",noBody:"(No text in this message)",
-  zoomIn:"🔍 Zoom in",zoomOut:"🔍 Zoom out",zoomReset:"Reset zoom (100%)"}
+  zoomIn:"🔍 Zoom in",zoomOut:"🔍 Zoom out",zoomReset:"Reset zoom (100%)",
+  delMarked:"🗑 Delete",selectAll:"Mark all",marked:" marked",
+  collapse:"Collapse",expand:"Expand",deleting:"Deleting…",
+  deleteManyConfirm:n=>`Move the ${n} marked messages to Trash?`,
+  deleteManyPermConfirm:n=>`This is the Trash folder — the ${n} marked messages will be deleted permanently and cannot be recovered. Delete anyway?`,
+  deletedMany:n=>`${n} messages deleted ✅`,
+  updateAvail:v=>`⬆️ New version ${v} available — update`}
 };
 let lang=localStorage.getItem("mail-lang")||"bn";
 const t=()=>L[lang];
 let accounts=[],curAcct=null,curFolder="INBOX",curMsg=null,composeAtts=[];
+let curMessages=[],markedUids=new Set(),updateVersion=null;
+// কোন অ্যাকাউন্ট ভাঁজ করা আছে — সেভ থাকে, অ্যাপ আবার খুললেও মনে থাকে
+let collapsedAccts={};
+try{collapsedAccts=JSON.parse(localStorage.getItem("mail-collapsed-accts")||"{}");}catch(e){}
+function saveCollapsed(){try{localStorage.setItem("mail-collapsed-accts",
+ JSON.stringify(collapsedAccts));}catch(e){}}
 
 function setStatus(s,busy){$("status").innerHTML=(busy?'<span class="spin"></span>':"")+escapeHtml(s||"");}
 function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,
@@ -276,7 +318,9 @@ function applyLang(){
  const x=t();
  $("composeBtn").textContent=x.compose;$("refreshBtn").textContent=x.refresh;
  $("searchBox").placeholder=x.search;$("addAcctBtn").textContent=x.addAcct;
- $("menuAdd").textContent=x.addAcct;$("menuUpdate").textContent=x.update;
+ $("menuAdd").textContent=x.addAcct;
+ $("menuUpdate").textContent=updateVersion?x.updateAvail(updateVersion):x.update;
+ $("selectAllLabel").textContent=x.selectAll;updateBulkUI();
  $("menuLang").textContent=x.lang;$("menuAbout").textContent=x.about;updateZoomLabels();
  $("replyBtn").textContent=x.reply;$("forwardBtn").textContent=x.forward;
  $("unreadBtn").textContent=x.unread;$("deleteBtn").textContent=x.del;
@@ -308,10 +352,21 @@ function renderAccounts(){
  const box=$("accounts");box.innerHTML="";
  accounts.forEach(a=>{
   const div=document.createElement("div");div.className="acct";
-  div.innerHTML=`<div class="acctHead"><span class="dot"></span>
+  const collapsed=!!collapsedAccts[a.id];
+  div.innerHTML=`<div class="acctHead">
+   <button class="arrow" title="${collapsed?t().expand:t().collapse}">${collapsed?"▸":"▾"}</button>
+   <span class="dot"></span>
    <span>${escapeHtml(a.email)}</span>
    <button class="rm" title="Remove">✕</button></div>
-   <div class="folders"></div>`;
+   <div class="folders${collapsed?" collapsed":""}"></div>`;
+  div.querySelector(".arrow").onclick=()=>{
+   const nowCollapsed=!collapsedAccts[a.id];
+   if(nowCollapsed)collapsedAccts[a.id]=true;else delete collapsedAccts[a.id];
+   saveCollapsed();
+   div.querySelector(".folders").classList.toggle("collapsed",nowCollapsed);
+   const arrow=div.querySelector(".arrow");
+   arrow.textContent=nowCollapsed?"▸":"▾";
+   arrow.title=nowCollapsed?t().expand:t().collapse;};  
   div.querySelector(".rm").onclick=async()=>{
    if(!confirm(t().removeConfirm))return;
    await native("mailRemoveAccount",{accountId:a.id});
@@ -331,7 +386,8 @@ function renderAccounts(){
  });
 }
 async function selectFolder(acctId,folder,search){
- curAcct=acctId;curFolder=folder;curMsg=null;showEmpty();renderAccounts();
+ curAcct=acctId;curFolder=folder;curMsg=null;markedUids=new Set();
+ curMessages=[];updateBulkUI();showEmpty();renderAccounts();
  const a=accounts.find(x=>x.id===acctId);
  $("listTitle").textContent=folderLabel({name:folder.split(/[/.]/).pop(),path:folder});
  $("listCount").textContent="";$("msgList").innerHTML="";
@@ -340,17 +396,24 @@ async function selectFolder(acctId,folder,search){
   const r=await native("mailListMessages",
    {accountId:acctId,folder,limit:50,search:search||""});
   $("listCount").textContent=r.total+" "+t().mails;
+  curMessages=r.messages;
   const list=$("msgList");list.innerHTML="";
   if(!r.messages.length)list.innerHTML=
    `<div class="msg">${escapeHtml(t().noMail)}</div>`;
   r.messages.forEach(m=>{
    const d=document.createElement("div");
    d.className="msg"+(m.seen?"":" unread");
-   d.innerHTML=`<div class="from">${m.seen?"":'<span class="unreadDot"></span>'}
+   d.innerHTML=`<input type="checkbox" class="msgCheck">
+    <div class="msgBody"><div class="from">${m.seen?"":'<span class="unreadDot"></span>'}
     <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
     ${escapeHtml(m.from||"")}</span>${m.hasAttachment?" 📎":""}
     <span class="date">${escapeHtml(fmtDate(m.date))}</span></div>
-    <div class="subj">${escapeHtml(m.subject)}</div>`;
+    <div class="subj">${escapeHtml(m.subject)}</div></div>`;
+   const chk=d.querySelector(".msgCheck");
+   chk.onclick=e=>e.stopPropagation();
+   chk.onchange=()=>{if(chk.checked)markedUids.add(m.uid);
+    else markedUids.delete(m.uid);
+    d.classList.toggle("marked",chk.checked);updateBulkUI();};
    d.onclick=()=>{list.querySelectorAll(".msg").forEach(x=>x.classList.remove("active"));
     d.classList.add("active");d.classList.remove("unread");
     const dot=d.querySelector(".unreadDot");if(dot)dot.remove();
@@ -489,6 +552,39 @@ $("viewToggleBtn").onclick=()=>{if(!curMsg)return;
  }
  drag($("divSide"),"side");drag($("divList"),"list");apply();
 })();
+
+// ---- একসাথে অনেক মেইল মার্ক করে ডিলিট ----
+function updateBulkUI(){
+ const n=markedUids.size,btn=$("bulkDeleteBtn");
+ if(btn){btn.disabled=!n;btn.textContent=t().delMarked+(n?` (${n})`:"");}
+ const mc=$("markedCount");
+ if(mc)mc.textContent=n?n+t().marked:"";
+ const sa=$("selectAll");
+ if(sa){sa.checked=curMessages.length>0&&n===curMessages.length;
+  sa.indeterminate=n>0&&n<curMessages.length;}
+}
+$("selectAll").onchange=()=>{
+ const on=$("selectAll").checked;
+ markedUids=new Set(on?curMessages.map(m=>m.uid):[]);
+ document.querySelectorAll("#msgList .msg").forEach((row,i)=>{
+  const chk=row.querySelector(".msgCheck");if(!chk)return;
+  chk.checked=on;row.classList.toggle("marked",on);});
+ updateBulkUI();};
+$("bulkDeleteBtn").onclick=async()=>{
+ const uids=[...markedUids];
+ if(!uids.length||!curAcct)return;
+ const inTrash=/trash|deleted/i.test(curFolder);
+ if(!confirm(inTrash?t().deleteManyPermConfirm(uids.length)
+                     :t().deleteManyConfirm(uids.length)))return;
+ const btn=$("bulkDeleteBtn");btn.disabled=true;setStatus(t().deleting,true);
+ try{
+  const r=await native("mailDeleteMany",
+   {accountId:curAcct,folder:curFolder,uids});
+  const done=(r&&r.deleted)||uids.length;
+  await selectFolder(curAcct,curFolder);
+  setStatus(t().deletedMany(done));
+ }catch(e){setStatus(e.message);updateBulkUI();}
+};
 
 // ---- compose ----
 function openCompose(prefill){

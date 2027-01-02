@@ -334,6 +334,28 @@ async function deleteMessage(accountId, folder, uid) {
   });
 }
 
+// একসাথে অনেক মেইল ডিলিট: Trash-এ পাঠায়; Trash ফোল্ডারের ভেতরে হলে স্থায়ী মুছে।
+async function deleteMessages(accountId, folder, uids) {
+  const list = (Array.isArray(uids) ? uids : [])
+    .map(u => String(u)).filter(u => /^\d+$/.test(u));
+  if (!list.length) return { deleted: 0 };
+  const a = getAccount(accountId);
+  return withImap(a, async client => {
+    const boxes = await client.list();
+    const trash = boxes.find(b => b.specialUse === '\\Trash') ||
+      boxes.find(b => /trash|deleted/i.test(b.path));
+    const lock = await client.getMailboxLock(folder || 'INBOX');
+    try {
+      const seq = list.join(',');
+      if (trash && trash.path !== folder)
+        await client.messageMove(seq, trash.path, { uid: true });
+      else
+        await client.messageDelete(seq, { uid: true });
+      return { deleted: list.length };
+    } finally { lock.release(); }
+  });
+}
+
 async function handleMailCommand(win, cmd, p) {
   p = p && typeof p === 'object' ? p : {};
   switch (cmd) {
@@ -351,6 +373,7 @@ async function handleMailCommand(win, cmd, p) {
     case 'mailSend': return sendMail(p.accountId, p);
     case 'mailSetSeen': return setSeen(p.accountId, p.folder, p.uid, !!p.seen);
     case 'mailDelete': return deleteMessage(p.accountId, p.folder, p.uid);
+    case 'mailDeleteMany': return deleteMessages(p.accountId, p.folder, p.uids);
     case 'mailPickFiles': {
       const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'] });
       return (r.canceled ? [] : r.filePaths).map(f => ({ path: f, name: path.basename(f) }));
