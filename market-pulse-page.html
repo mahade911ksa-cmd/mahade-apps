@@ -147,7 +147,7 @@ var TFS=[
  {id:"3M",label:"৩ মাস",labelEn:"3M",labelBn:"৩ মাস",type:"daily",days:90}
 ];
 var KRAKEN_PAIRS={EURUSD:"EUR",GBPUSD:"GBP",USDJPY:"JPY",USDCHF:"CHF",AUDUSD:"AUD",USDCAD:"CAD"};
-var state={tf:null,intraSeries:{},goldProxy:null,nzdIntra:null,oilIntra:null,oilDaily:null,
+var state={tf:null,intraSeries:{},goldProxy:null,nzdIntra:null,oilIntra:null,oilDaily:null,oilOkxIntra:null,oilOkxDaily:null,oilNote:null,
  frank:null,fxDaily:null,spot:{},boardFx:null,boardFxTime:null,loaded:{},errors:[]};
 window.__mpState=state;
 var LANG="bn";
@@ -171,7 +171,7 @@ var STR={
   sources:["গোল্ড ও সিলভারের স্পট দাম: gold-api.com",
    "৩০ মিনিটের ক্যান্ডেল (M30–H12 হিসাব): Kraken-এর পাবলিক ডেটা। গোল্ডের ইন্ট্রাডে পরিবর্তন PAXG/USD দিয়ে হিসাব করা — এটি গোল্ডের প্রক্সি (টোকেন), আসল স্পট নয়।",
    "দৈনিক হিসাব (D1–৩ মাস): Frankfurter-এর মাধ্যমে ECB-এর রেফারেন্স রেট; গোল্ড/সিলভারের দৈনিক সিরিজ fxratesapi থেকে।",
-   "NZD/USD-এর ইন্ট্রাডে ও WTI তেলের দাম: Yahoo Finance থেকে CORS প্রক্সি দিয়ে আনা হয় — মাঝে মাঝে পাওয়া নাও যেতে পারে, তখন \u201cডেটা পাওয়া যায়নি\u201d দেখাবে। তেলের দাম WTI ফিউচার্স (CL=F), স্পট নয়।",
+   "NZD/USD-এর ইন্ট্রাডে: Yahoo Finance থেকে CORS প্রক্সি দিয়ে। WTI তেল: প্রথমে Yahoo ফিউচার্স (CL=F) প্রক্সি দিয়ে, না পেলে OKX-এর CL-USDT পারপেচুয়াল সোয়াপ (WTI-লিংকড) থেকে — সপ্তাহান্তে এটি ফিউচার্সের শেষ দাম থেকে আলাদা হতে পারে, তখন বোর্ডের নিচে লেবেল থাকবে। দুটোই ব্যর্থ হলে শেষ পাওয়া দাম সময়সহ লেবেল দিয়ে দেখানো হয়।",
    "সিলভারের ইন্ট্রাডে (M30–H12) পরিবর্তনের নির্ভরযোগ্য ফ্রি সোর্স পাওয়া যায়নি, তাই ওই টাইমফ্রেমে সিলভারের পরিবর্তন দেখানো হয় না; দৈনিক টাইমফ্রেমে দেখানো হয়।",
    "সপ্তাহান্তে ফরেক্স বাজার বন্ধ থাকে — তখন শেষ সেশনের দামই দেখায়। Kraken-এ সপ্তাহান্তেও অল্প (পাতলা) লেনদেন হয়, তাই সপ্তাহান্তে ইন্ট্রাডে সংখ্যা ব্রোকারের শেষ সেশনের দাম থেকে উল্লেখযোগ্যভাবে আলাদা হতে পারে — সপ্তাহান্তে দৈনিক টাইমফ্রেম (D1–৩ মাস) বেশি নির্ভরযোগ্য।",
    "এই পেজ শুধু তথ্যের জন্য — এটি কেনা-বেচার পরামর্শ বা সিগন্যাল নয়।"],
@@ -188,7 +188,9 @@ var STR={
   instrument:"ইনস্ট্রুমেন্ট",latestPrice:"সর্বশেষ দাম",
   gold:"গোল্ড XAU/USD",silver:"সিলভার XAG/USD",oil:"তেল WTI (ফিউচার্স)",
   tGoldSpot:"গোল্ড স্পট আপডেট: ",tFx:"fxratesapi আপডেট সময়: ",tEcb:"ECB রেফারেন্স রেটের শেষ তারিখ: ",tKraken:"Kraken শেষ 30m ক্যান্ডেল: ",
-  errFxDaily:"fxratesapi দৈনিক",errFxLatest:"fxratesapi সর্বশেষ",errNzd:"NZD/USD ইন্ট্রাডে (Yahoo প্রক্সি)",errOilIntra:"তেল ইন্ট্রাডে (Yahoo প্রক্সি)",errOilDaily:"তেল দৈনিক (Yahoo প্রক্সি)"},
+  errFxDaily:"fxratesapi দৈনিক",errFxLatest:"fxratesapi সর্বশেষ",errNzd:"NZD/USD ইন্ট্রাডে (Yahoo প্রক্সি)",errOilIntra:"তেল ইন্ট্রাডে (Yahoo প্রক্সি)",errOilDaily:"তেল দৈনিক (Yahoo প্রক্সি)",errOilOkx:"তেল (OKX)",
+  oilOkxNote:"তেলের দাম এখন OKX-এর CL-USDT পারপেচুয়াল সোয়াপ থেকে (WTI-লিংকড), Yahoo ফিউচার্স পাওয়া যায়নি বলে — সপ্তাহান্তে ফিউচার্সের শেষ দাম থেকে আলাদা হতে পারে।",
+  oilLastNote:function(tm){return "তেলের শেষ পাওয়া দাম দেখানো হচ্ছে ("+tm+") — এখন live ডেটা পাওয়া যায়নি।";}},
  en:{title:"📈 Market Pulse",sub:"Gold, currency strength and major-pair moves — at a glance",
   goldLabel:"Gold (XAU/USD) — spot price, per ounce",refresh:"🔄 Reload",
   hTf:"⏱️ Timeframe",noteTf:"Only timeframes that can be calculated from real data are shown. Tap a button and every calculation below changes to that period.",
@@ -200,7 +202,7 @@ var STR={
   sources:["Gold and silver spot prices: gold-api.com",
    "30-minute candles (M30–H12): Kraken public data. Gold's intraday change is calculated from PAXG/USD — a gold proxy token, not spot gold itself.",
    "Daily calculations (D1–3 months): ECB reference rates via Frankfurter; daily gold/silver series from fxratesapi.",
-   "NZD/USD intraday and WTI oil: fetched from Yahoo Finance through a CORS proxy — sometimes unavailable, in which case \u201cData not available\u201d is shown. Oil is the WTI futures contract (CL=F), not spot.",
+   "NZD/USD intraday: Yahoo Finance through a CORS proxy. WTI oil: first Yahoo futures (CL=F) via proxy; if unavailable, OKX CL-USDT perpetual swap (WTI-linked) — at weekends this can differ from the futures last price, and the board then carries a label. If both fail, the last saved price is shown with its time labelled.",
    "No reliable free intraday silver source was found, so silver change is not shown on M30–H12; it is shown on daily timeframes.",
    "Forex is closed at weekends — the last session's prices are shown. Kraken trades thinly at weekends, so weekend intraday figures can differ noticeably from your broker's last session; daily timeframes (D1–3 months) are more reliable then.",
    "This page is for information only — it is not trading advice or a signal."],
@@ -217,7 +219,9 @@ var STR={
   instrument:"Instrument",latestPrice:"Latest price",
   gold:"Gold XAU/USD",silver:"Silver XAG/USD",oil:"Oil WTI (futures)",
   tGoldSpot:"Gold spot updated: ",tFx:"fxratesapi update time: ",tEcb:"Last ECB reference-rate date: ",tKraken:"Kraken last 30m candle: ",
-  errFxDaily:"fxratesapi daily",errFxLatest:"fxratesapi latest",errNzd:"NZD/USD intraday (Yahoo proxy)",errOilIntra:"Oil intraday (Yahoo proxy)",errOilDaily:"Oil daily (Yahoo proxy)"}
+  errFxDaily:"fxratesapi daily",errFxLatest:"fxratesapi latest",errNzd:"NZD/USD intraday (Yahoo proxy)",errOilIntra:"Oil intraday (Yahoo proxy)",errOilDaily:"Oil daily (Yahoo proxy)",errOilOkx:"Oil (OKX)",
+  oilOkxNote:"Oil price is currently from the OKX CL-USDT perpetual swap (WTI-linked) because Yahoo futures was unavailable — at weekends it can differ from the futures last price.",
+  oilLastNote:function(tm){return "Showing the last saved oil price ("+tm+") — live data is unavailable right now.";}}
 };
 function T(){return STR[LANG];}
 function tfLabel(tf){return LANG==="en"?(tf.labelEn||tf.label):tf.label;}
@@ -286,6 +290,24 @@ function yahooViaProxy(symbol,interval,range){
 }
 function isoDate(d){return d.toISOString().slice(0,10);}
 
+function okxCandles(bar){
+ return fetchJSON("https://www.okx.com/api/v5/market/candles?instId=CL-USDT-SWAP&bar="+bar+"&limit=100",12000,1).then(function(j){
+  if(!j||j.code!=="0"||!j.data||j.data.length<2)throw new Error("bad okx");
+  var pts=j.data.map(function(r){return {t:parseFloat(r[0]),c:parseFloat(r[4])};})
+   .filter(function(x){return isFinite(x.t)&&isFinite(x.c)&&x.c>0;})
+   .sort(function(a,b){return a.t-b.t;});
+  if(pts.length<2)throw new Error("few okx bars");
+  return pts;
+ });
+}
+function saveOilPrice(price){
+ try{localStorage.setItem("mp-oil-last",JSON.stringify({price:price,time:Date.now()}));}catch(e){}
+}
+function storedOilPrice(){
+ try{var j=JSON.parse(localStorage.getItem("mp-oil-last")||"null");
+  if(j&&isFinite(j.price)&&j.price>0&&isFinite(j.time))return j;}catch(e){}
+ return null;
+}
 function loadAll(){
  state.errors=[];state.loaded={};
  var now=new Date(),start=new Date(now.getTime()-140*86400000);
@@ -327,6 +349,12 @@ function loadAll(){
    state.loaded["spot"+sym]=true;
   }).catch(function(){state.errors.push("gold-api "+sym);}));
  });
+
+ // Oil fallback: OKX CL-USDT perpetual swap (WTI-linked, direct CORS)
+ jobs.push(okxCandles("30m").then(function(pts){state.oilOkxIntra=pts;state.loaded.oilOkxIntra=true;})
+  .catch(function(){state.oilOkxIntra=null;state.errors.push("errOilOkx");}));
+ jobs.push(okxCandles("1D").then(function(pts){state.oilOkxDaily=pts;state.loaded.oilOkxDaily=true;})
+  .catch(function(){state.oilOkxDaily=null;}));
 
  // NZD intraday + oil via Yahoo/AllOrigins (best-effort)
  proxyJobs.push(yahooViaProxy("NZDUSD=X","30m","5d").then(function(pts){state.nzdIntra=pts;state.loaded.nzd=true;})
@@ -376,6 +404,7 @@ function computeChanges(tf){
   gold=logChangeBars(state.goldProxy,tf.bars);
   silver=null; // no reliable free intraday silver source found
   oil=logChangeBars(state.oilIntra,tf.bars);
+  if(oil===null)oil=logChangeBars(state.oilOkxIntra,tf.bars);
  }else{
   if(state.frank){
    var datesMs=state.frank.dates.map(function(d){return Date.parse(d+"T00:00:00Z");});
@@ -400,8 +429,9 @@ function computeChanges(tf){
     if(lr.XAG>0&&pr.XAG>0)silver=Math.log((1/lr.XAG)/(1/pr.XAG));
    }
   }
-  if(state.oilDaily&&state.oilDaily.length>1){
-   var pts=state.oilDaily,lastT=pts[pts.length-1].t;
+  var oilPts=(state.oilDaily&&state.oilDaily.length>1)?state.oilDaily:state.oilOkxDaily;
+  if(oilPts&&oilPts.length>1){
+   var pts=oilPts,lastT=pts[pts.length-1].t;
    var past=null;
    for(var k=pts.length-1;k>=0;k--){if(pts[k].t<=lastT-tf.days*86400000){past=pts[k];break;}}
    if(past&&past.c>0)oil=Math.log(pts[pts.length-1].c/past.c);
@@ -435,8 +465,13 @@ function boardRows(ch){
   if(pair==="NZDUSD"&&state.nzdIntra)return state.nzdIntra[state.nzdIntra.length-1].c;
   return null;
  }
- var oilPrice=state.oilIntra?state.oilIntra[state.oilIntra.length-1].c:
-              (state.oilDaily?state.oilDaily[state.oilDaily.length-1].c:null);
+ var oilPrice=null;state.oilNote=null;
+ if(state.oilIntra){oilPrice=state.oilIntra[state.oilIntra.length-1].c;}
+ else if(state.oilDaily){oilPrice=state.oilDaily[state.oilDaily.length-1].c;}
+ else if(state.oilOkxIntra){oilPrice=state.oilOkxIntra[state.oilOkxIntra.length-1].c;state.oilNote="okx";}
+ else if(state.oilOkxDaily){oilPrice=state.oilOkxDaily[state.oilOkxDaily.length-1].c;state.oilNote="okx";}
+ if(oilPrice!==null&&isFinite(oilPrice)){saveOilPrice(oilPrice);}
+ else{var so=storedOilPrice();if(so){oilPrice=so.price;state.oilNote="last:"+so.time;}}
  return [
   {name:T().gold,price:state.spot.XAU?state.spot.XAU.price:null,dec:2,chg:ch.gold===null?null:Math.exp(ch.gold)-1},
   {name:T().silver,price:state.spot.XAG?state.spot.XAG.price:null,dec:3,chg:ch.silver===null?null:Math.exp(ch.silver)-1},
@@ -503,7 +538,12 @@ function render(){
  var weekend=(utcDay===6)||(utcDay===0&&utcHour<21)||(utcDay===5&&utcHour>=21);
  var status=weekend?T().weekend:T().open;
  status+=T().updated+riyadhTime(Date.now())+".";
- if(state.errors.length)status+=T().missing+state.errors.map(function(e){return T()[e]||e;}).join(", ")+".";
+ var errs=state.errors.filter(function(e){
+  if((e==="errOilIntra"||e==="errOilDaily")&&(state.oilOkxIntra||state.oilOkxDaily))return false;
+  if(e==="errOilOkx"&&(state.oilIntra||state.oilDaily))return false;
+  return true;
+ });
+ if(errs.length)status+=T().missing+errs.map(function(e){return T()[e]||e;}).join(", ")+".";
  $("mp-status").textContent=status;
 
  // Strength bars (sorted desc, unavailable last)
@@ -560,6 +600,8 @@ function render(){
    (row.chg===null?naCell():'<span class="'+cls(row.chg)+'"><b>'+fmtPct(row.chg)+"</b></span>")+"</td></tr>";
  });
  bh+="</table>";
+ if(state.oilNote==="okx")bh+='<p class="mp-note">'+T().oilOkxNote+"</p>";
+ else if(state.oilNote&&state.oilNote.indexOf("last:")===0)bh+='<p class="mp-note">'+T().oilLastNote(riyadhTime(parseFloat(state.oilNote.slice(5))))+"</p>";
  $("mp-board").innerHTML=bh;
 
  var ranked=rows.filter(function(row){return row.chg!==null;}).sort(function(a,b){return b.chg-a.chg;});
