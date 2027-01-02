@@ -1,0 +1,496 @@
+<!--
+  মার্কেট পালস — Pakhi Research (Blogger পেজের HTML ভিউতে বসানোর জন্য)
+  Self-contained fragment: inline CSS + JS, কোনো বাইরের ফাইল নেই।
+  সব লেখা সাধারণ HTML টেক্সট, তাই ব্লগের Language (Google Translate) মেনুতে ভাষা বদলালে এটাও বদলাবে।
+  ডেটা সোর্স (সব ব্রাউজার থেকে CORS-সহ যাচাই করা):
+    - Kraken public OHLC (30 মিনিটের ক্যান্ডেল): EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD, USD/CAD, PAXG/USD (গোল্ড প্রক্সি)
+    - Frankfurter (ECB রেফারেন্স রেট, দৈনিক): ৮ মেজর কারেন্সির দৈনিক সিরিজ
+    - fxratesapi (দৈনিক + সর্বশেষ): গোল্ড/সিলভার দৈনিক সিরিজ ও বোর্ডের সর্বশেষ FX দাম
+    - gold-api.com: গোল্ড ও সিলভারের স্পট দাম
+    - Yahoo Finance (AllOrigins CORS প্রক্সি দিয়ে, best-effort): NZD/USD 30m ও WTI তেল (CL=F) — না পেলে "ডেটা পাওয়া যায়নি" দেখায়
+  ভুয়া/সিমুলেটেড দাম নেই। ডেটা না পেলে সেই ঘরে "ডেটা পাওয়া যায়নি" লেখা থাকে।
+-->
+<style>
+#mp-wrap{font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:#0b2a4a;max-width:980px;margin:0 auto;padding:6px 2px 18px;line-height:1.55}
+#mp-wrap *{box-sizing:border-box}
+.mp-hero{background:linear-gradient(135deg,rgba(125,211,252,.55),rgba(186,230,253,.35) 55%,rgba(224,242,254,.65));border:1px solid rgba(125,211,252,.65);border-radius:18px;padding:18px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(2,132,199,.14);text-align:center}
+.mp-hero h2{margin:0 0 4px;font-size:28px;line-height:1.25;color:#075985}
+.mp-sub{margin:0;color:#155e85;font-size:15px}
+.mp-gold-label{margin-top:14px;font-size:15px;color:#075985;font-weight:600}
+.mp-gold-price{font-size:44px;font-weight:800;line-height:1.15;color:#0b2a4a;letter-spacing:.5px}
+.mp-gold-change{font-size:17px;font-weight:700}
+.mp-status{margin-top:10px;font-size:13.5px;color:#155e85}
+.mp-card{background:rgba(255,255,255,.55);border:1px solid rgba(125,211,252,.55);border-radius:16px;padding:16px;margin-top:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(2,132,199,.10)}
+.mp-card h3{margin:0 0 6px;font-size:20px;color:#075985}
+.mp-note{font-size:13.5px;color:#33617f;margin:4px 0 10px}
+.mp-tf{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mp-tf button{font-family:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid rgba(2,132,199,.45);background:rgba(255,255,255,.65);color:#075985;cursor:pointer;min-height:40px}
+.mp-tf button.mp-on{background:#0284c7;color:#fff;border-color:#0284c7}
+.mp-refresh{font-family:inherit;font-size:14px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid rgba(2,132,199,.45);background:rgba(255,255,255,.65);color:#075985;cursor:pointer;min-height:40px;margin-top:10px}
+.mp-up{color:#15803d}.mp-down{color:#dc2626}.mp-flat{color:#64748b}
+.mp-bar-row{display:grid;grid-template-columns:52px 1fr 76px;align-items:center;gap:10px;padding:5px 0;font-size:15px}
+.mp-bar-name{font-weight:800;color:#075985}
+.mp-bar-track{position:relative;height:18px;background:rgba(186,230,253,.45);border-radius:9px;overflow:hidden}
+.mp-bar-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(7,89,133,.45)}
+.mp-bar-fill{position:absolute;top:2px;bottom:2px;border-radius:7px}
+.mp-bar-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.mp-table{border-collapse:separate;border-spacing:3px;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.mp-table th,table.mp-table td{padding:7px 6px;text-align:center;border-radius:8px;white-space:nowrap}
+table.mp-table th{background:rgba(2,132,199,.16);color:#075985;font-weight:800}
+table.mp-table td.mp-rowhead{background:rgba(2,132,199,.16);color:#075985;font-weight:800;text-align:left}
+table.mp-board td{text-align:right;background:rgba(255,255,255,.5)}
+table.mp-board td.mp-rowhead{text-align:left}
+table.mp-board th{text-align:right}
+table.mp-board th:first-child{text-align:left}
+.mp-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mp-list{list-style:none;margin:0;padding:0;font-size:15.5px}
+.mp-list li{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dashed rgba(2,132,199,.25)}
+.mp-list li:last-child{border-bottom:none}
+.mp-src{font-size:13px;color:#33617f}
+.mp-src li{margin:3px 0}
+.mp-na{color:#64748b;font-style:italic}
+@media (max-width:640px){
+  .mp-hero h2{font-size:23px}.mp-gold-price{font-size:36px}
+  .mp-cols{grid-template-columns:1fr}
+  .mp-bar-row{grid-template-columns:46px 1fr 68px;font-size:14px}
+  table.mp-table{font-size:12.5px}
+  table.mp-table th,table.mp-table td{padding:6px 4px}
+  .mp-tf button{padding:8px 11px;font-size:14px}
+}
+</style>
+
+<div id="mp-wrap">
+  <div class="mp-hero">
+    <h2>📈 মার্কেট পালস</h2>
+    <p class="mp-sub">গোল্ড, কারেন্সির শক্তি আর বড় পেয়ারগুলোর চলাচল — এক নজরে</p>
+    <div class="mp-gold-label">গোল্ড (XAU/USD) — স্পট দাম, প্রতি আউন্স</div>
+    <div class="mp-gold-price" id="mp-gold-price">লোড হচ্ছে…</div>
+    <div class="mp-gold-change" id="mp-gold-change"></div>
+    <div class="mp-status" id="mp-status">ডেটা লোড হচ্ছে…</div>
+    <button type="button" class="mp-refresh" id="mp-refresh">🔄 আবার লোড করুন</button>
+  </div>
+
+  <div class="mp-card">
+    <h3>⏱️ টাইমফ্রেম</h3>
+    <p class="mp-note">যে টাইমফ্রেমের হিসাব আসল ডেটা দিয়ে করা যায়, শুধু সেগুলোর বাটনই দেখানো হয়। বাটনে চাপ দিলে নিচের সব হিসাব সেই সময়ের পরিবর্তন অনুযায়ী বদলে যাবে।</p>
+    <div class="mp-tf" id="mp-tf"><span class="mp-na">লোড হচ্ছে…</span></div>
+    <p class="mp-note" id="mp-tf-note"></p>
+  </div>
+
+  <div class="mp-card">
+    <h3>💪 কারেন্সির শক্তি</h3>
+    <p class="mp-note">৮টি মেজর কারেন্সি একে অপরের বিপরীতে গড়ে কতটা শক্তিশালী বা দুর্বল হয়েছে (<span id="mp-strength-tf">—</span>)। ডানদিকে সবুজ মানে শক্তিশালী, বামদিকে লাল মানে দুর্বল।</p>
+    <div id="mp-strength"><span class="mp-na">লোড হচ্ছে…</span></div>
+  </div>
+
+  <div class="mp-card">
+    <h3>🔥 হিটম্যাপ (৮ × ৮)</h3>
+    <p class="mp-note">সারির কারেন্সি কলামের কারেন্সির বিপরীতে কত শতাংশ বেড়েছে বা কমেছে (<span id="mp-heat-tf">—</span>)। সবুজ মানে সারির কারেন্সি শক্তিশালী, লাল মানে দুর্বল।</p>
+    <div class="mp-scroll" id="mp-heat"><span class="mp-na">লোড হচ্ছে…</span></div>
+  </div>
+
+  <div class="mp-cols">
+    <div class="mp-card">
+      <h3>🚀 টপ গেইনার</h3>
+      <ul class="mp-list" id="mp-gainers"><li><span class="mp-na">লোড হচ্ছে…</span></li></ul>
+    </div>
+    <div class="mp-card">
+      <h3>📉 টপ লুজার</h3>
+      <ul class="mp-list" id="mp-losers"><li><span class="mp-na">লোড হচ্ছে…</span></li></ul>
+    </div>
+  </div>
+
+  <div class="mp-card">
+    <h3>💹 দামের বোর্ড</h3>
+    <p class="mp-note">সর্বশেষ দাম ও নির্বাচিত টাইমফ্রেমে (<span id="mp-board-tf">—</span>) শতাংশ পরিবর্তন।</p>
+    <div class="mp-scroll" id="mp-board"><span class="mp-na">লোড হচ্ছে…</span></div>
+  </div>
+
+  <div class="mp-card">
+    <h3>ℹ️ ডেটা কোথা থেকে আসে</h3>
+    <ul class="mp-src" id="mp-sources">
+      <li>গোল্ড ও সিলভারের স্পট দাম: gold-api.com</li>
+      <li>৩০ মিনিটের ক্যান্ডেল (M30–H12 হিসাব): Kraken-এর পাবলিক ডেটা। গোল্ডের ইন্ট্রাডে পরিবর্তন PAXG/USD দিয়ে হিসাব করা — এটি গোল্ডের প্রক্সি (টোকেন), আসল স্পট নয়।</li>
+      <li>দৈনিক হিসাব (D1–৩ মাস): Frankfurter-এর মাধ্যমে ECB-এর রেফারেন্স রেট; গোল্ড/সিলভারের দৈনিক সিরিজ fxratesapi থেকে।</li>
+      <li>NZD/USD-এর ইন্ট্রাডে ও WTI তেলের দাম: Yahoo Finance থেকে CORS প্রক্সি দিয়ে আনা হয় — মাঝে মাঝে পাওয়া নাও যেতে পারে, তখন “ডেটা পাওয়া যায়নি” দেখাবে। তেলের দাম WTI ফিউচার্স (CL=F), স্পট নয়।</li>
+      <li>সিলভারের ইন্ট্রাডে (M30–H12) পরিবর্তনের নির্ভরযোগ্য ফ্রি সোর্স পাওয়া যায়নি, তাই ওই টাইমফ্রেমে সিলভারের পরিবর্তন দেখানো হয় না; দৈনিক টাইমফ্রেমে দেখানো হয়।</li>
+      <li>সপ্তাহান্তে ফরেক্স বাজার বন্ধ থাকে — তখন শেষ সেশনের দামই দেখায়। Kraken-এ সপ্তাহান্তেও অল্প (পাতলা) লেনদেন হয়, তাই সপ্তাহান্তে ইন্ট্রাডে সংখ্যা ব্রোকারের শেষ সেশনের দাম থেকে উল্লেখযোগ্যভাবে আলাদা হতে পারে — সপ্তাহান্তে দৈনিক টাইমফ্রেম (D1–৩ মাস) বেশি নির্ভরযোগ্য।</li>
+      <li>এই পেজ শুধু তথ্যের জন্য — এটি কেনা-বেচার পরামর্শ বা সিগন্যাল নয়।</li>
+    </ul>
+    <p class="mp-src" id="mp-times"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var CCY=["USD","EUR","GBP","JPY","CHF","AUD","NZD","CAD"];
+var TFS=[
+ {id:"M30",label:"M30",type:"intra",bars:1},
+ {id:"H1",label:"H1",type:"intra",bars:2},
+ {id:"H2",label:"H2",type:"intra",bars:4},
+ {id:"H4",label:"H4",type:"intra",bars:8},
+ {id:"H8",label:"H8",type:"intra",bars:16},
+ {id:"H12",label:"H12",type:"intra",bars:24},
+ {id:"D1",label:"D1",type:"daily",days:1},
+ {id:"3D",label:"৩ দিন",type:"daily",days:3},
+ {id:"W1",label:"W1",type:"daily",days:7},
+ {id:"MN1",label:"MN1",type:"daily",days:30},
+ {id:"3M",label:"৩ মাস",type:"daily",days:90}
+];
+var KRAKEN_PAIRS={EURUSD:"EUR",GBPUSD:"GBP",USDJPY:"JPY",USDCHF:"CHF",AUDUSD:"AUD",USDCAD:"CAD"};
+var state={tf:null,intraSeries:{},goldProxy:null,nzdIntra:null,oilIntra:null,oilDaily:null,
+ frank:null,fxDaily:null,spot:{},boardFx:null,boardFxTime:null,loaded:{},errors:[]};
+window.__mpState=state;
+
+function $(id){return document.getElementById(id);}
+function fmtPct(v){
+ if(v===null||v===undefined||!isFinite(v))return null;
+ var p=v*100,dec=Math.abs(p)<0.1?3:2;
+ return (p>0?"+":"")+p.toFixed(dec)+"%";
+}
+function cls(v){if(v===null||v===undefined||!isFinite(v))return "mp-flat";return v>0.000005?"mp-up":(v<-0.000005?"mp-down":"mp-flat");}
+function fmtPrice(v,dec){
+ if(v===null||v===undefined||!isFinite(v))return null;
+ return v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function riyadhTime(ms){
+ try{return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms))+" (সৌদি সময়)";}
+ catch(e){return new Date(ms).toISOString();}
+}
+function fetchJSON(url,timeoutMs,retries){
+ var attempt=function(n){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},timeoutMs):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(r){
+   if(timer)clearTimeout(timer);
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   return r.json();
+  }).catch(function(e){
+   if(timer)clearTimeout(timer);
+   if(n<retries)return new Promise(function(res){setTimeout(res,1200*(n+1));}).then(function(){return attempt(n+1);});
+   throw e;
+  });
+ };
+ return attempt(0);
+}
+function yahooViaProxy(symbol,interval,range){
+ var y="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?interval="+interval+"&range="+range;
+ return fetchJSON("https://api.allorigins.win/raw?url="+encodeURIComponent(y),14000,2).then(function(j){
+  var res=j&&j.chart&&j.chart.result&&j.chart.result[0];
+  if(!res||!res.timestamp)throw new Error("bad yahoo");
+  var closes=res.indicators.quote[0].close,pts=[];
+  for(var i=0;i<res.timestamp.length;i++){if(closes[i]!==null&&closes[i]!==undefined&&isFinite(closes[i]))pts.push({t:res.timestamp[i]*1000,c:closes[i]});}
+  if(pts.length<2)throw new Error("few bars");
+  return pts;
+ });
+}
+function isoDate(d){return d.toISOString().slice(0,10);}
+
+function loadAll(){
+ state.errors=[];state.loaded={};
+ var now=new Date(),start=new Date(now.getTime()-140*86400000);
+ var jobs=[],proxyJobs=[];
+
+ // Kraken 30m candles (6 USD pairs + PAXG gold proxy)
+ Object.keys(KRAKEN_PAIRS).concat(["PAXGUSD"]).forEach(function(pair){
+  jobs.push(fetchJSON("https://api.kraken.com/0/public/OHLC?pair="+pair+"&interval=30",15000,1).then(function(j){
+   if(j.error&&j.error.length)throw new Error(j.error.join(","));
+   var key=Object.keys(j.result).filter(function(k){return k!=="last";})[0];
+   var rows=j.result[key].map(function(r){return {t:r[0]*1000,c:parseFloat(r[4])};}).filter(function(p){return isFinite(p.c);});
+   if(rows.length<25)throw new Error("few candles");
+   if(pair==="PAXGUSD")state.goldProxy=rows;else state.intraSeries[pair]=rows;
+   state.loaded.kraken=true;
+  }).catch(function(e){state.errors.push("Kraken "+pair);}));
+ });
+
+ // Frankfurter daily (ECB reference), base USD
+ jobs.push(fetchJSON("https://api.frankfurter.dev/v1/"+isoDate(start)+".."+isoDate(now)+"?base=USD&symbols=EUR,GBP,JPY,CHF,AUD,NZD,CAD",15000,1).then(function(j){
+  var dates=Object.keys(j.rates).sort();
+  if(dates.length<30)throw new Error("few days");
+  state.frank={dates:dates,rates:j.rates};state.loaded.frank=true;
+ }).catch(function(){state.errors.push("Frankfurter");}));
+
+ // fxratesapi daily gold/silver + latest FX board prices
+ jobs.push(fetchJSON("https://api.fxratesapi.com/timeseries?start_date="+isoDate(start)+"&end_date="+isoDate(now)+"&base=USD&currencies=XAU,XAG",15000,1).then(function(j){
+  var keys=Object.keys(j.rates).sort();
+  if(keys.length<30)throw new Error("few days");
+  state.fxDaily={keys:keys,rates:j.rates};state.loaded.fxDaily=true;
+ }).catch(function(){state.errors.push("fxratesapi দৈনিক");}));
+ jobs.push(fetchJSON("https://api.fxratesapi.com/latest?base=USD&currencies=EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU,XAG",15000,1).then(function(j){
+  state.boardFx=j.rates;state.boardFxTime=j.timestamp?j.timestamp*1000:null;state.loaded.fxLatest=true;
+ }).catch(function(){state.errors.push("fxratesapi সর্বশেষ");}));
+
+ // Spot gold/silver
+ ["XAU","XAG"].forEach(function(sym){
+  jobs.push(fetchJSON("https://api.gold-api.com/price/"+sym,12000,1).then(function(j){
+   state.spot[sym]={price:j.price,time:j.updatedAt?Date.parse(j.updatedAt):null};
+   state.loaded["spot"+sym]=true;
+  }).catch(function(){state.errors.push("gold-api "+sym);}));
+ });
+
+ // NZD intraday + oil via Yahoo/AllOrigins (best-effort)
+ proxyJobs.push(yahooViaProxy("NZDUSD=X","30m","5d").then(function(pts){state.nzdIntra=pts;state.loaded.nzd=true;})
+  .catch(function(){state.nzdIntra=null;state.errors.push("NZD/USD ইন্ট্রাডে (Yahoo প্রক্সি)");}));
+ proxyJobs.push(yahooViaProxy("CL=F","30m","5d").then(function(pts){state.oilIntra=pts;state.loaded.oilIntra=true;})
+  .catch(function(){state.oilIntra=null;state.errors.push("তেল ইন্ট্রাডে (Yahoo প্রক্সি)");}));
+ proxyJobs.push(yahooViaProxy("CL=F","1d","6mo").then(function(pts){state.oilDaily=pts;state.loaded.oilDaily=true;})
+  .catch(function(){state.oilDaily=null;state.errors.push("তেল দৈনিক (Yahoo প্রক্সি)");}));
+
+ // Core sources render first; slow Yahoo-proxy jobs re-render when they settle,
+ // so a hanging proxy never blocks the page.
+ proxyJobs.forEach(function(j){j.then(function(){if(state.coreDone)render();});});
+ return Promise.all(jobs).then(function(){state.coreDone=true;});
+}
+
+function intraAvailable(){return Object.keys(state.intraSeries).length>=4;}
+function dailyAvailable(){return !!state.frank;}
+function availableTFs(){
+ return TFS.filter(function(tf){return tf.type==="intra"?intraAvailable():dailyAvailable();});
+}
+function logChangeBars(pts,bars){
+ if(!pts||pts.length<=bars)return null;
+ var last=pts[pts.length-1].c,past=pts[pts.length-1-bars].c;
+ if(!(last>0&&past>0))return null;
+ return Math.log(last/past);
+}
+function dailyIndexAtOrBefore(datesMs,targetMs){
+ var idx=-1;
+ for(var i=0;i<datesMs.length;i++){if(datesMs[i]<=targetMs)idx=i;else break;}
+ return idx;
+}
+function computeChanges(tf){
+ var r={},i;
+ for(i=0;i<CCY.length;i++)r[CCY[i]]=null;
+ r.USD=0;
+ var gold=null,silver=null,oil=null;
+ if(tf.type==="intra"){
+  Object.keys(KRAKEN_PAIRS).forEach(function(pair){
+   var ch=logChangeBars(state.intraSeries[pair],tf.bars);
+   if(ch===null)return;
+   var ccy=KRAKEN_PAIRS[pair];
+   // EURUSD/GBPUSD/AUDUSD: pair up = ccy up. USDJPY/USDCHF/USDCAD: pair up = ccy down.
+   r[ccy]=(pair.indexOf("USD")===0)?-ch:ch;
+  });
+  var nz=logChangeBars(state.nzdIntra,tf.bars);
+  if(nz!==null)r.NZD=nz;
+  gold=logChangeBars(state.goldProxy,tf.bars);
+  silver=null; // no reliable free intraday silver source found
+  oil=logChangeBars(state.oilIntra,tf.bars);
+ }else{
+  if(state.frank){
+   var datesMs=state.frank.dates.map(function(d){return Date.parse(d+"T00:00:00Z");});
+   var lastIdx=datesMs.length-1;
+   var target=datesMs[lastIdx]-tf.days*86400000;
+   var pastIdx=dailyIndexAtOrBefore(datesMs,target);
+   if(pastIdx>=0&&pastIdx<lastIdx){
+    var lastR=state.frank.rates[state.frank.dates[lastIdx]];
+    var pastR=state.frank.rates[state.frank.dates[pastIdx]];
+    ["EUR","GBP","JPY","CHF","AUD","NZD","CAD"].forEach(function(ccy){
+     if(lastR[ccy]>0&&pastR[ccy]>0)r[ccy]=Math.log((1/lastR[ccy])/(1/pastR[ccy]));
+    });
+   }
+  }
+  if(state.fxDaily){
+   var keysMs=state.fxDaily.keys.map(function(k){return Date.parse(k);});
+   var li=keysMs.length-1;
+   var pi=dailyIndexAtOrBefore(keysMs,keysMs[li]-tf.days*86400000);
+   if(pi>=0&&pi<li){
+    var lr=state.fxDaily.rates[state.fxDaily.keys[li]],pr=state.fxDaily.rates[state.fxDaily.keys[pi]];
+    if(lr.XAU>0&&pr.XAU>0)gold=Math.log((1/lr.XAU)/(1/pr.XAU));
+    if(lr.XAG>0&&pr.XAG>0)silver=Math.log((1/lr.XAG)/(1/pr.XAG));
+   }
+  }
+  if(state.oilDaily&&state.oilDaily.length>1){
+   var pts=state.oilDaily,lastT=pts[pts.length-1].t;
+   var past=null;
+   for(var k=pts.length-1;k>=0;k--){if(pts[k].t<=lastT-tf.days*86400000){past=pts[k];break;}}
+   if(past&&past.c>0)oil=Math.log(pts[pts.length-1].c/past.c);
+  }
+ }
+ return {r:r,gold:gold,silver:silver,oil:oil};
+}
+function strengthOf(r){
+ var out={};
+ CCY.forEach(function(a){
+  if(r[a]===null){out[a]=null;return;}
+  var sum=0,n=0;
+  CCY.forEach(function(b){
+   if(a===b||r[b]===null)return;
+   sum+=(Math.exp(r[a]-r[b])-1);n++;
+  });
+  out[a]=n?sum/n:null;
+ });
+ return out;
+}
+function boardRows(ch){
+ var r=ch.r;
+ function pairChg(a,b){return (r[a]===null||r[b]===null)?null:(Math.exp(r[a]-r[b])-1);}
+ function fxPrice(pair){
+  if(state.boardFx){
+   var m={EURUSD:1/state.boardFx.EUR,GBPUSD:1/state.boardFx.GBP,USDJPY:state.boardFx.JPY,USDCHF:state.boardFx.CHF,
+          AUDUSD:1/state.boardFx.AUD,NZDUSD:1/state.boardFx.NZD,USDCAD:state.boardFx.CAD};
+   if(isFinite(m[pair]))return m[pair];
+  }
+  if(state.intraSeries[pair]){var s=state.intraSeries[pair];return s[s.length-1].c;}
+  if(pair==="NZDUSD"&&state.nzdIntra)return state.nzdIntra[state.nzdIntra.length-1].c;
+  return null;
+ }
+ var oilPrice=state.oilIntra?state.oilIntra[state.oilIntra.length-1].c:
+              (state.oilDaily?state.oilDaily[state.oilDaily.length-1].c:null);
+ return [
+  {name:"গোল্ড XAU/USD",price:state.spot.XAU?state.spot.XAU.price:null,dec:2,chg:ch.gold===null?null:Math.exp(ch.gold)-1},
+  {name:"সিলভার XAG/USD",price:state.spot.XAG?state.spot.XAG.price:null,dec:3,chg:ch.silver===null?null:Math.exp(ch.silver)-1},
+  {name:"তেল WTI (ফিউচার্স)",price:oilPrice,dec:2,chg:ch.oil===null?null:Math.exp(ch.oil)-1},
+  {name:"EUR/USD",price:fxPrice("EURUSD"),dec:4,chg:pairChg("EUR","USD")},
+  {name:"GBP/USD",price:fxPrice("GBPUSD"),dec:4,chg:pairChg("GBP","USD")},
+  {name:"USD/JPY",price:fxPrice("USDJPY"),dec:3,chg:pairChg("USD","JPY")},
+  {name:"USD/CHF",price:fxPrice("USDCHF"),dec:4,chg:pairChg("USD","CHF")},
+  {name:"AUD/USD",price:fxPrice("AUDUSD"),dec:4,chg:pairChg("AUD","USD")},
+  {name:"NZD/USD",price:fxPrice("NZDUSD"),dec:4,chg:pairChg("NZD","USD")},
+  {name:"USD/CAD",price:fxPrice("USDCAD"),dec:4,chg:pairChg("USD","CAD")}
+ ];
+}
+function naCell(){return '<span class="mp-na">ডেটা পাওয়া যায়নি</span>';}
+
+function render(){
+ var tfs=availableTFs();
+ var tfBox=$("mp-tf");
+ if(!tfs.length){
+  tfBox.innerHTML=naCell();
+  $("mp-status").textContent="দুঃখিত, এখন কোনো ডেটা সোর্স থেকেই ডেটা পাওয়া যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+  $("mp-gold-price").innerHTML=naCell();
+  ["mp-strength","mp-heat","mp-board"].forEach(function(id){$(id).innerHTML=naCell();});
+  return;
+ }
+ if(!state.tf||!tfs.some(function(t){return t.id===state.tf;})){
+  state.tf=tfs.some(function(t){return t.id==="D1";})?"D1":tfs[0].id;
+ }
+ var tf=tfs.filter(function(t){return t.id===state.tf;})[0];
+ tfBox.innerHTML="";
+ tfs.forEach(function(t){
+  var b=document.createElement("button");
+  b.type="button";b.textContent=t.label;b.setAttribute("data-tf",t.id);
+  if(t.id===state.tf)b.className="mp-on";
+  b.onclick=function(){state.tf=t.id;render();};
+  tfBox.appendChild(b);
+ });
+ var notes=[];
+ if(!intraAvailable())notes.push("ইন্ট্রাডে (M30–H12) ডেটা এখন পাওয়া যায়নি, তাই ওই বাটনগুলো দেখানো হচ্ছে না।");
+ if(!dailyAvailable())notes.push("দৈনিক (D1–৩ মাস) ডেটা এখন পাওয়া যায়নি, তাই ওই বাটনগুলো দেখানো হচ্ছে না।");
+ if(tf.type==="intra"&&!state.nzdIntra)notes.push("NZD/USD-এর ইন্ট্রাডে ডেটা পাওয়া যায়নি — NZD-এর ঘরগুলো খালি থাকবে, বাকিদের শক্তি পাওয়া পেয়ার দিয়ে হিসাব করা।");
+ $("mp-tf-note").textContent=notes.join(" ");
+
+ var ch=computeChanges(tf);
+ var st=strengthOf(ch.r);
+ $("mp-strength-tf").textContent=tf.label;
+ $("mp-heat-tf").textContent=tf.label;
+ $("mp-board-tf").textContent=tf.label;
+
+ // Gold hero
+ var gp=state.spot.XAU?state.spot.XAU.price:null;
+ $("mp-gold-price").innerHTML=gp?("$"+fmtPrice(gp,2)):naCell();
+ var goldChg=ch.gold===null?null:Math.exp(ch.gold)-1;
+ var gc=$("mp-gold-change");
+ if(goldChg===null){gc.innerHTML=tf.label+": "+naCell();}
+ else{
+  gc.innerHTML=tf.label+" পরিবর্তন: "+fmtPct(goldChg)+(tf.type==="intra"?" (PAXG প্রক্সি দিয়ে হিসাব)":"");
+  gc.className="mp-gold-change "+cls(goldChg);
+ }
+
+ // Status line
+ var utcDay=new Date().getUTCDay(),utcHour=new Date().getUTCHours();
+ var weekend=(utcDay===6)||(utcDay===0&&utcHour<21)||(utcDay===5&&utcHour>=21);
+ var status=weekend?"সাপ্তাহিক ছুটি — ফরেক্স বাজার বন্ধ, শেষ সেশনের দাম দেখানো হচ্ছে।":"বাজার খোলা থাকার সময়ের সর্বশেষ ডেটা দেখানো হচ্ছে।";
+ status+=" সর্বশেষ আপডেট: "+riyadhTime(Date.now())+"।";
+ if(state.errors.length)status+=" পাওয়া যায়নি: "+state.errors.join(", ")+"।";
+ $("mp-status").textContent=status;
+
+ // Strength bars (sorted desc, unavailable last)
+ var order=CCY.slice().sort(function(a,b){
+  if(st[a]===null)return 1;if(st[b]===null)return -1;return st[b]-st[a];
+ });
+ var maxAbs=0.0001;
+ order.forEach(function(c){if(st[c]!==null)maxAbs=Math.max(maxAbs,Math.abs(st[c]));});
+ var html="";
+ order.forEach(function(c){
+  if(st[c]===null){
+   html+='<div class="mp-bar-row"><div class="mp-bar-name">'+c+'</div><div class="mp-na">ডেটা পাওয়া যায়নি</div><div class="mp-bar-val">—</div></div>';
+   return;
+  }
+  var w=Math.min(50,Math.abs(st[c])/maxAbs*50);
+  var left=st[c]>=0?50:50-w;
+  var color=st[c]>=0?"#22c55e":"#ef4444";
+  html+='<div class="mp-bar-row"><div class="mp-bar-name">'+c+'</div>'+
+   '<div class="mp-bar-track"><div class="mp-bar-mid"></div>'+
+   '<div class="mp-bar-fill" style="left:'+left+'%;width:'+w+'%;background:'+color+'"></div></div>'+
+   '<div class="mp-bar-val '+cls(st[c])+'">'+fmtPct(st[c])+'</div></div>';
+ });
+ $("mp-strength").innerHTML=html;
+
+ // Heatmap
+ var heatMax=0.0001;
+ CCY.forEach(function(a){CCY.forEach(function(b){
+  if(a!==b&&ch.r[a]!==null&&ch.r[b]!==null)heatMax=Math.max(heatMax,Math.abs(Math.exp(ch.r[a]-ch.r[b])-1));
+ });});
+ var hh='<table class="mp-table"><tr><th></th>';
+ CCY.forEach(function(c){hh+="<th>"+c+"</th>";});
+ hh+="</tr>";
+ CCY.forEach(function(a){
+  hh+='<tr><td class="mp-rowhead">'+a+"</td>";
+  CCY.forEach(function(b){
+   if(a===b){hh+='<td style="background:rgba(148,163,184,.25)">—</td>';return;}
+   if(ch.r[a]===null||ch.r[b]===null){hh+='<td class="mp-na">—</td>';return;}
+   var v=Math.exp(ch.r[a]-ch.r[b])-1;
+   var alpha=(0.12+0.68*Math.min(1,Math.abs(v)/heatMax)).toFixed(2);
+   var bg=v>=0?"rgba(34,197,94,"+alpha+")":"rgba(239,68,68,"+alpha+")";
+   hh+='<td style="background:'+bg+'">'+fmtPct(v)+"</td>";
+  });
+  hh+="</tr>";
+ });
+ hh+="</table>";
+ $("mp-heat").innerHTML=hh;
+
+ // Board + gainers/losers
+ var rows=boardRows(ch);
+ var bh='<table class="mp-table mp-board"><tr><th>ইনস্ট্রুমেন্ট</th><th>সর্বশেষ দাম</th><th>'+tf.label+' পরিবর্তন</th></tr>';
+ rows.forEach(function(row){
+  bh+='<tr><td class="mp-rowhead">'+row.name+"</td><td>"+
+   (row.price===null?naCell():fmtPrice(row.price,row.dec))+"</td><td>"+
+   (row.chg===null?naCell():'<span class="'+cls(row.chg)+'"><b>'+fmtPct(row.chg)+"</b></span>")+"</td></tr>";
+ });
+ bh+="</table>";
+ $("mp-board").innerHTML=bh;
+
+ var ranked=rows.filter(function(row){return row.chg!==null;}).sort(function(a,b){return b.chg-a.chg;});
+ function listHtml(list){
+  if(!list.length)return "<li>"+naCell()+"</li>";
+  return list.map(function(row){
+   return "<li><span>"+row.name+'</span><span class="'+cls(row.chg)+'"><b>'+fmtPct(row.chg)+"</b></span></li>";
+  }).join("");
+ }
+ $("mp-gainers").innerHTML=listHtml(ranked.slice(0,3));
+ $("mp-losers").innerHTML=listHtml(ranked.slice(-3).reverse());
+
+ // Source times
+ var times=[];
+ if(state.spot.XAU&&state.spot.XAU.time)times.push("গোল্ড স্পট আপডেট: "+riyadhTime(state.spot.XAU.time));
+ if(state.boardFxTime)times.push("fxratesapi আপডেট সময়: "+riyadhTime(state.boardFxTime));
+ if(state.frank)times.push("ECB রেফারেন্স রেটের শেষ তারিখ: "+state.frank.dates[state.frank.dates.length-1]);
+ var anyIntra=state.intraSeries.EURUSD||state.intraSeries.GBPUSD;
+ if(anyIntra)times.push("Kraken শেষ 30m ক্যান্ডেল: "+riyadhTime(anyIntra[anyIntra.length-1].t));
+ $("mp-times").textContent=times.join(" · ");
+}
+
+function start(){
+ $("mp-status").textContent="ডেটা লোড হচ্ছে…";
+ loadAll().then(render).catch(function(){
+  $("mp-status").textContent="ডেটা লোড করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+ });
+}
+$("mp-refresh").onclick=start;
+start();
+setInterval(start,5*60*1000);
+})();
+</script>
